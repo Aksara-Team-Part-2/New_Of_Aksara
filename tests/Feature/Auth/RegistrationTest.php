@@ -29,13 +29,26 @@ class RegistrationTest extends TestCase
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
         ]);
 
         $response->assertSessionHasNoErrors()
             ->assertRedirect(route('dashboard', absolute: false));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_password_must_contain_letters_and_numbers(): void
+    {
+        $response = $this->post(route('register.store'), [
+            'name' => 'Fadilah',
+            'email' => 'test@example.com',
+            'password' => 'hanyahuruf',
+            'password_confirmation' => 'hanyahuruf',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertGuest();
     }
 }
