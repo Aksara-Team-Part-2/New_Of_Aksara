@@ -3,23 +3,34 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
+     *
+     * Jangan memakai trait WithoutModelEvents: trait itu mematikan event model,
+     * sehingga HasCodedId tidak berjalan dan id kosong (D-52).
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        User::factory()->admin()->create([
+            'name' => 'Admin Aksara',
+            'email' => 'admin@aksara.test',
+            'password' => 'aksara123',
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        User::factory()->teacher()->create([
+            'name' => 'Guru Contoh',
+            'email' => 'guru@aksara.test',
+            'password' => 'aksara123',
+        ]);
+
+        User::factory()->student()->create([
+            'name' => 'Siswa Contoh',
+            'email' => 'siswa@aksara.test',
+            'password' => 'aksara123',
         ]);
     }
 }

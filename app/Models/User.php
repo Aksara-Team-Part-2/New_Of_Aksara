@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasCodedId;
+use App\Models\Contracts\CodedModel;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -17,19 +19,32 @@ use Illuminate\Support\Str;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property string $password
- * @property string|null $two_factor_secret
- * @property string|null $two_factor_recovery_codes
- * @property Carbon|null $two_factor_confirmed_at
+ * @property string $role
  * @property string|null $remember_token
+ * @property int $total_points
+ * @property bool $hide_from_leaderboard
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
-class User extends Authenticatable
+#[Fillable(['name', 'email', 'password', 'role', 'hide_from_leaderboard'])]
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable implements CodedModel
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasCodedId, HasFactory, Notifiable;
+
+    public const ROLE_ADMIN = 'admin';
+
+    public const ROLE_TEACHER = 'teacher';
+
+    public const ROLE_STUDENT = 'student';
+
+    /** Digit pertama users.id (D-52). */
+    public const ROLE_CODES = [
+        self::ROLE_ADMIN => '1',
+        self::ROLE_TEACHER => '2',
+        self::ROLE_STUDENT => '3',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -41,7 +56,34 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'total_points' => 'integer',
+            'hide_from_leaderboard' => 'boolean',
         ];
+    }
+
+    public function codePrefix(): string
+    {
+        return self::ROLE_CODES[$this->role];
+    }
+
+    public function codeDigits(): int
+    {
+        return 4;
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === self::ROLE_ADMIN;
+    }
+
+    public function isTeacher(): bool
+    {
+        return $this->role === self::ROLE_TEACHER;
+    }
+
+    public function isStudent(): bool
+    {
+        return $this->role === self::ROLE_STUDENT;
     }
 
     /**
