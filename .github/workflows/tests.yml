@@ -31,8 +31,16 @@ jobs:
         with:
           node-version: '22'
 
+      # Tidak memakai `composer setup`, karena skrip itu menjalankan `php artisan migrate`
+      # ke MySQL dari .env.example, sedangkan server GitHub Actions tidak punya MySQL.
+      # Test tidak butuh MySQL: phpunit.xml sudah memakai SQLite in-memory (D-46).
       - name: Setup Application
-        run: composer setup
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+          npm ci
+          npm run build
 
       - name: Run CI Checks
         run: composer ci:check
