@@ -16,6 +16,14 @@
         <include>
             <directory>app</directory>
         </include>
+        <exclude>
+            <!-- Bawaan starter kit (login, registrasi, pengaturan): di luar target coverage (C-01) -->
+            <directory>app/Actions</directory>
+            <directory>app/Concerns</directory>
+            <directory>app/Livewire</directory>
+            <directory>app/Providers</directory>
+            <file>app/Http/Controllers/Controller.php</file>
+        </exclude>
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
