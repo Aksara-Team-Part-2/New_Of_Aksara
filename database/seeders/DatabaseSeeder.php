@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\SchoolClass;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -21,16 +22,22 @@ class DatabaseSeeder extends Seeder
             'password' => 'aksara123',
         ]);
 
-        User::factory()->teacher()->create([
+        $guru = User::factory()->teacher()->create([
             'name' => 'Guru Contoh',
             'email' => 'guru@aksara.test',
             'password' => 'aksara123',
         ]);
 
-        User::factory()->student()->create([
+        $siswa = User::factory()->student()->create([
             'name' => 'Siswa Contoh',
             'email' => 'siswa@aksara.test',
             'password' => 'aksara123',
         ]);
+
+        $kelas = SchoolClass::factory()->for($guru, 'teacher')->create([
+            'name' => 'X IPA 1 - Fisika',
+        ]);
+
+        $kelas->students()->attach($siswa);
     }
 }

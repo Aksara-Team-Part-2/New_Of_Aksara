@@ -29,7 +29,7 @@ trait ProfileValidationRules
      */
     protected function nameRules(): array
     {
-        return ['required', 'string', 'max:100'];
+        return ['required', 'string', 'max:70'];
     }
 
     /**
@@ -43,7 +43,7 @@ trait ProfileValidationRules
             'required',
             'string',
             'email',
-            'max:100',
+            'max:80',
             $userId === null
                 ? Rule::unique(User::class)
                 : Rule::unique(User::class)->ignore($userId),
