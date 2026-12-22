@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Student;
 use App\Http\Controllers\Teacher;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
@@ -40,6 +41,13 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Kuis (Luthfi)
+    Route::get('classes/{schoolClass}/quizzes', [Student\QuizController::class, 'index'])->name('classes.quizzes.index');
+    Route::post('quizzes/{quiz}/attempts', [Student\QuizAttemptController::class, 'start'])->name('quizzes.attempts.start');
+    Route::get('attempts/{attempt}', [Student\QuizAttemptController::class, 'show'])->name('attempts.show');
+    Route::patch('attempts/{attempt}/answers', [Student\QuizAttemptController::class, 'saveAnswer'])->name('attempts.answers.save');
+    Route::post('attempts/{attempt}/submit', [Student\QuizAttemptController::class, 'submit'])->name('attempts.submit');
 });
 
 require __DIR__.'/settings.php';
