@@ -14,6 +14,7 @@ new #[Title('Profile settings')] class extends Component {
 
     public string $name = '';
     public string $email = '';
+    public bool $hideFromLeaderboard = false;
 
     /**
      * Mount the component.
@@ -22,6 +23,7 @@ new #[Title('Profile settings')] class extends Component {
     {
         $this->name = Auth::user()->name;
         $this->email = Auth::user()->email;
+        $this->hideFromLeaderboard = (bool) Auth::user()->hide_from_leaderboard;
     }
 
     /**
@@ -46,6 +48,20 @@ new #[Title('Profile settings')] class extends Component {
         $user->save();
 
         Flux::toast(variant: 'success', text: __('Profile updated.'));
+    }
+
+    /**
+     * FR-52: siswa menyembunyikan namanya dari leaderboard.
+     */
+    public function updateLeaderboardVisibility(): void
+    {
+        $user = Auth::user();
+
+        abort_unless($user->isStudent(), 403);
+
+        $user->update(['hide_from_leaderboard' => $this->hideFromLeaderboard]);
+
+        Flux::toast(variant: 'success', text: 'Pengaturan leaderboard disimpan.');
     }
 
 }; ?>
@@ -73,6 +89,15 @@ new #[Title('Profile settings')] class extends Component {
 
             </div>
         </form>
+
+        @if (auth()->user()->isStudent())
+            <form wire:submit="updateLeaderboardVisibility" class="my-6 w-full space-y-4">
+                <flux:checkbox wire:model="hideFromLeaderboard" label="Sembunyikan nama saya dari leaderboard"
+                    description="Siswa lain melihat 'Siswa (disembunyikan)'. Guru dan admin tetap melihat nama lengkapmu." />
+
+                <flux:button variant="primary" type="submit" data-test="update-leaderboard-button">Simpan</flux:button>
+            </form>
+        @endif
 
             <livewire:pages::settings.delete-user-form />
     </x-pages::settings.layout>
