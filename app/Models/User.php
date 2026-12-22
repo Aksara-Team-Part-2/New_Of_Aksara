@@ -88,6 +88,12 @@ class User extends Authenticatable implements CodedModel
         return $this->role === self::ROLE_STUDENT;
     }
 
+    /** Sudah memiliki badge ini (D-16). */
+    public function hasBadge(Badge $badge): bool
+    {
+        return $this->badges()->whereKey($badge->id)->exists();
+    }
+
     /**
      * Kelas yang diampu (guru).
      *

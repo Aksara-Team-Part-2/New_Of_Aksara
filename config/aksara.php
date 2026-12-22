@@ -7,7 +7,8 @@
 
 return [
     'xp' => [
-        'on_time' => 10,          // D-03
+        'on_time' => 10,          // D-03: XP dasar tugas tepat waktu
+        'early_bonus_max' => 10,  // D-03 (revisi 22 Des): bonus 0-10, makin awal dikumpulkan makin besar
         'late' => 3,              // D-03
         'quiz_completed' => 10,   // D-06
     ],

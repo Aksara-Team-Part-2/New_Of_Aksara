@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasCodedId;
 use App\Models\Contracts\CodedModel;
+use Carbon\CarbonInterface;
 use Database\Factories\SubmissionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Kiriman tugas siswa (tabel submissions).
+ *
+ * @property CarbonInterface $submitted_at
  */
 #[Fillable(['assignment_id', 'student_id', 'file_path', 'grade', 'feedback', 'submitted_at'])]
 class Submission extends Model implements CodedModel
@@ -35,6 +38,12 @@ class Submission extends Model implements CodedModel
     public function codePrefix(): string
     {
         return '21';
+    }
+
+    /** Dikirim setelah deadline tugas. Tepat di detik deadline masih tepat waktu (D-07). */
+    public function isLate(): bool
+    {
+        return $this->submitted_at->greaterThan($this->assignment->deadline);
     }
 
     /**
