@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasCodedId;
 use App\Models\Contracts\CodedModel;
+use Carbon\CarbonInterface;
 use Database\Factories\AssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Tugas (tabel assignments).
+ *
+ * @property CarbonInterface $deadline
  */
 #[Fillable(['class_id', 'title', 'description', 'deadline'])]
 class Assignment extends Model implements CodedModel

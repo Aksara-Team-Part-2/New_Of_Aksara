@@ -37,6 +37,41 @@ class Quiz extends Model implements CodedModel
         return '30';
     }
 
+    /** Sudah ada pengerjaan, sehingga soal dan durasi dikunci (D-12). */
+    public function hasAttempts(): bool
+    {
+        return $this->attempts()->exists();
+    }
+
+    /**
+     * Skor = pembulatan(benar / jumlah seluruh soal x 100). Soal tanpa jawaban dihitung salah (D-10, D-31).
+     *
+     * @param  array<int, string>  $answers  id soal => pilihan siswa (A-D)
+     */
+    public function calculateScore(array $answers): int
+    {
+        $questions = $this->questions()->get(['id', 'answer']);
+
+        if ($questions->isEmpty()) {
+            return 0;
+        }
+
+        $correct = $questions
+            ->filter(fn (QuizQuestion $question) => ($answers[$question->id] ?? null) === $question->answer)
+            ->count();
+
+        return (int) round($correct / $questions->count() * 100);
+    }
+
+    /** Selesaikan semua pengerjaan kuis ini yang waktunya sudah habis (D-31). */
+    public function finalizeExpiredAttempts(): void
+    {
+        $this->attempts()
+            ->whereNull('submitted_at')
+            ->get()
+            ->each(fn (QuizAttempt $attempt) => $attempt->finalizeIfExpired());
+    }
+
     /**
      * @return BelongsTo<SchoolClass, $this>
      */

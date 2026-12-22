@@ -39,6 +39,18 @@ class SchoolClass extends Model implements CodedModel
         return '10';
     }
 
+    /** Guru pengampu kelas ini (dipakai SchoolClassPolicy). */
+    public function isTaughtBy(User $user): bool
+    {
+        return $this->teacher()->is($user);
+    }
+
+    /** Siswa terdaftar di kelas ini (dipakai SchoolClassPolicy). */
+    public function hasStudent(User $user): bool
+    {
+        return $this->students()->whereKey($user->id)->exists();
+    }
+
     /**
      * @return BelongsTo<User, $this>
      */
