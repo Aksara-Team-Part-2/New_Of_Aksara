@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Teacher;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -26,6 +27,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Kuis (Luthfi)
+    Route::resource('classes.quizzes', Teacher\QuizController::class)
+        ->shallow()
+        ->parameters(['classes' => 'schoolClass']);
+    Route::get('quizzes/{quiz}/results', [Teacher\QuizController::class, 'results'])->name('quizzes.results');
+    Route::resource('quizzes.questions', Teacher\QuizQuestionController::class)
+        ->shallow()
+        ->except(['index', 'show']);
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {

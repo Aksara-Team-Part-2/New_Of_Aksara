@@ -16,6 +16,17 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                {{-- Kuis per kelas (Luthfi). Nadhwa boleh memindahkannya ke halaman kelas. --}}
+                @if (auth()->user()->isTeacher())
+                    @foreach (auth()->user()->teaches as $kelas)
+                        <flux:sidebar.group :heading="$kelas->name" class="grid">
+                            <flux:sidebar.item icon="clipboard-document-check" :href="route('teacher.classes.quizzes.index', $kelas)">
+                                Kuis
+                            </flux:sidebar.item>
+                        </flux:sidebar.group>
+                    @endforeach
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />
