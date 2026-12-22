@@ -39,5 +39,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $kelas->students()->attach($siswa);
+
+        $this->call([BadgeSeeder::class, QuizSeeder::class]);
     }
 }

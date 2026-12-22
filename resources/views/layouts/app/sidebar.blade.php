@@ -15,15 +15,31 @@
                     <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
+
+                    {{-- Gamifikasi (Luthfi) --}}
+                    @if (auth()->user()->isAdmin())
+                        <flux:sidebar.item icon="trophy" :href="route('admin.badges.index')" :current="request()->routeIs('admin.badges.*')">
+                            Master badge
+                        </flux:sidebar.item>
+                    @endif
+
+                    @if (auth()->user()->isStudent())
+                        <flux:sidebar.item icon="star" :href="route('student.achievements.index')" :current="request()->routeIs('student.achievements.*')">
+                            Pencapaian
+                        </flux:sidebar.item>
+                    @endif
                 </flux:sidebar.group>
 
-                {{-- Kuis per kelas (Luthfi). Nadhwa boleh memindahkannya ke halaman kelas. --}}
+                {{-- Kuis dan leaderboard per kelas (Luthfi). Nadhwa boleh memindahkannya ke halaman kelas. --}}
                 @if (auth()->user()->isTeacher() || auth()->user()->isStudent())
                     @foreach ((auth()->user()->isTeacher() ? auth()->user()->teaches : auth()->user()->enrollments) as $kelas)
                         <flux:sidebar.group :heading="$kelas->name" class="grid">
                             <flux:sidebar.item icon="clipboard-document-check"
                                 :href="route(auth()->user()->isTeacher() ? 'teacher.classes.quizzes.index' : 'student.classes.quizzes.index', $kelas)">
                                 Kuis
+                            </flux:sidebar.item>
+                            <flux:sidebar.item icon="chart-bar" :href="route('classes.leaderboard', $kelas)">
+                                Leaderboard
                             </flux:sidebar.item>
                         </flux:sidebar.group>
                     @endforeach

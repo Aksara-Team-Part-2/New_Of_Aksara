@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin;
+use App\Http\Controllers\LeaderboardController;
 use App\Http\Controllers\Student;
 use App\Http\Controllers\Teacher;
 use App\Models\User;
@@ -24,6 +26,9 @@ Route::middleware(['auth'])->get('dashboard', function () {
 // milik Nadhwa (KONVENSI bagian 5). Route fitur lain ditambahkan di grup yang sama.
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    // Gamifikasi (Luthfi)
+    Route::resource('badges', Admin\BadgeController::class)->except('show');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
@@ -37,6 +42,10 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::resource('quizzes.questions', Teacher\QuizQuestionController::class)
         ->shallow()
         ->except(['index', 'show']);
+
+    // Gamifikasi (Luthfi)
+    Route::patch('classes/{schoolClass}/leaderboard', [LeaderboardController::class, 'update'])
+        ->name('classes.leaderboard.update');
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
@@ -48,6 +57,15 @@ Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')
     Route::get('attempts/{attempt}', [Student\QuizAttemptController::class, 'show'])->name('attempts.show');
     Route::patch('attempts/{attempt}/answers', [Student\QuizAttemptController::class, 'saveAnswer'])->name('attempts.answers.save');
     Route::post('attempts/{attempt}/submit', [Student\QuizAttemptController::class, 'submit'])->name('attempts.submit');
+
+    // Gamifikasi (Luthfi)
+    Route::get('achievements', [Student\AchievementController::class, 'index'])->name('achievements.index');
+});
+
+// Leaderboard kelas: admin, guru pengampu, dan siswa terdaftar (izinnya di SchoolClassPolicy@viewLeaderboard).
+Route::middleware(['auth', 'role:admin,teacher,student'])->group(function () {
+    Route::get('classes/{schoolClass}/leaderboard', [LeaderboardController::class, 'show'])
+        ->name('classes.leaderboard');
 });
 
 require __DIR__.'/settings.php';
