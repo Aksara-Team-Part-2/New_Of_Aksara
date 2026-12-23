@@ -27,6 +27,19 @@ trait IndonesianMessages
             'exists' => ':attribute tidak ditemukan.',
             'image' => ':attribute harus berupa gambar.',
             'mimes' => ':attribute harus berformat :values.',
+            'email' => ':attribute harus berupa alamat email yang benar.',
+            'unique' => ':attribute sudah dipakai.',
+            'date' => ':attribute harus berupa tanggal yang benar.',
+            'date_format' => ':attribute harus berformat jam:menit.',
+            'after' => ':attribute harus setelah jam mulai.',
+            'file' => ':attribute harus berupa berkas.',
+            'uploaded' => ':attribute gagal diunggah. Periksa ukuran berkas.',
+            'url' => ':attribute harus berupa tautan http atau https.',
+            'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+            'prohibited' => ':attribute tidak boleh diubah.',
+            'min.string' => ':attribute minimal :min karakter.',
+            'password.letters' => ':attribute harus mengandung huruf.',
+            'password.numbers' => ':attribute harus mengandung angka.',
         ];
     }
 }

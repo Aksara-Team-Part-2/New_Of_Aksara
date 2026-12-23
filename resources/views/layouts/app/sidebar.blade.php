@@ -16,24 +16,48 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    {{-- Gamifikasi (Luthfi) --}}
                     @if (auth()->user()->isAdmin())
+                        <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')">
+                            Akun
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="academic-cap" :href="route('admin.classes.index')" :current="request()->routeIs('admin.classes.*')">
+                            Kelas
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar" :href="route('admin.schedules.index')" :current="request()->routeIs('admin.schedules.*')">
+                            Jadwal
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="trophy" :href="route('admin.badges.index')" :current="request()->routeIs('admin.badges.*')">
                             Master badge
                         </flux:sidebar.item>
                     @endif
 
+                    @if (auth()->user()->isTeacher())
+                        <flux:sidebar.item icon="academic-cap" :href="route('teacher.classes.index')" :current="request()->routeIs('teacher.classes.index')">
+                            Kelas saya
+                        </flux:sidebar.item>
+                    @endif
+
                     @if (auth()->user()->isStudent())
+                        <flux:sidebar.item icon="academic-cap" :href="route('student.classes.index')" :current="request()->routeIs('student.classes.index')">
+                            Kelas saya
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="document-chart-bar" :href="route('student.grades.report')" :current="request()->routeIs('student.grades.*')">
+                            Rapor nilai
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="star" :href="route('student.achievements.index')" :current="request()->routeIs('student.achievements.*')">
                             Pencapaian
                         </flux:sidebar.item>
                     @endif
                 </flux:sidebar.group>
 
-                {{-- Kuis dan leaderboard per kelas (Luthfi). Nadhwa boleh memindahkannya ke halaman kelas. --}}
+                {{-- Pintasan per kelas. --}}
                 @if (auth()->user()->isTeacher() || auth()->user()->isStudent())
                     @foreach ((auth()->user()->isTeacher() ? auth()->user()->teaches : auth()->user()->enrollments) as $kelas)
                         <flux:sidebar.group :heading="$kelas->name" class="grid">
+                            <flux:sidebar.item icon="book-open"
+                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.show' : 'student.classes.show', $kelas)">
+                                Halaman kelas
+                            </flux:sidebar.item>
                             <flux:sidebar.item icon="clipboard-document-check"
                                 :href="route(auth()->user()->isTeacher() ? 'teacher.classes.quizzes.index' : 'student.classes.quizzes.index', $kelas)">
                                 Kuis
@@ -47,16 +71,6 @@
             </flux:sidebar.nav>
 
             <flux:spacer />
-
-            <flux:sidebar.nav>
-                <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
-                    {{ __('Repository') }}
-                </flux:sidebar.item>
-
-                <flux:sidebar.item icon="book-open-text" href="https://laravel.com/docs/starter-kits#livewire" target="_blank">
-                    {{ __('Documentation') }}
-                </flux:sidebar.item>
-            </flux:sidebar.nav>
 
             <x-desktop-user-menu class="hidden lg:block" :name="auth()->user()->name" />
         </flux:sidebar>
