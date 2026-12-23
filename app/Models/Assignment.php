@@ -39,6 +39,12 @@ class Assignment extends Model implements CodedModel
         return '20';
     }
 
+    /** Waktu sudah melewati deadline. Tepat di detik deadline belum lewat (D-07). */
+    public function isPastDeadline(?CarbonInterface $at = null): bool
+    {
+        return ($at ?? now())->greaterThan($this->deadline);
+    }
+
     /**
      * @return BelongsTo<SchoolClass, $this>
      */
