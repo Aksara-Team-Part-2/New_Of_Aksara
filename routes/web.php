@@ -7,7 +7,7 @@ use App\Http\Controllers\Teacher;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/login')->name('home');
+Route::view('/', 'welcome')->name('home');
 
 // FR-02: setelah login, setiap peran diarahkan ke dashboard-nya sendiri.
 Route::middleware(['auth'])->get('dashboard', function () {
