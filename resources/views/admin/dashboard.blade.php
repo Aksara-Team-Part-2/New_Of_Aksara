@@ -17,6 +17,16 @@
             @endif
         </section>
 
+        <x-impor-csv id="impor-akun" title="Unggah akun dari CSV" :template="route('admin.users.import.template')" :action="route('admin.users.import')" :columns="[
+            'name' => 'Nama lengkap, maksimal 70 karakter.',
+            'email' => 'Dipakai untuk masuk dan mengenali akun. Tidak boleh sama antar-akun.',
+            'role' => 'Isi guru atau siswa.',
+            'password' => 'Minimal 8 karakter, berisi huruf dan angka. Boleh kosong untuk akun yang sudah ada.',
+            'class' => 'Boleh kosong. Nama kelas siswa, persis seperti di menu Kelas. Lebih dari satu dipisah tanda |.',
+        ]">
+            <p class="mt-3 max-w-[75ch] text-zinc-600 dark:text-zinc-300">Tidak ada kolom id karena id dibuat otomatis. Kalau emailnya sudah terdaftar, akun itu diperbarui, bukan dibuat dua kali. Maksimal {{ \App\Services\AccountImporter::MAX_ROWS }} akun sekali unggah.</p>
+        </x-impor-csv>
+
         <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
             <section>
                 <h2 class="bagian-judul">Kelas terbaru</h2>

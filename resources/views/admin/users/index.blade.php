@@ -4,7 +4,10 @@
             <div>
                 <flux:heading size="xl">Akun guru dan siswa</flux:heading>
             </div>
-            <flux:button variant="primary" :href="route('admin.users.create')">Tambah akun</flux:button>
+            <div class="flex flex-wrap gap-2">
+                <flux:button :href="route('admin.dashboard').'#impor-akun'">Unggah CSV</flux:button>
+                <flux:button variant="primary" :href="route('admin.users.create')">Tambah akun</flux:button>
+            </div>
         </div>
 
         <x-flash />

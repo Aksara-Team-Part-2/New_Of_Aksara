@@ -26,6 +26,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Akun, kelas, dan jadwal (Nadhwa)
+    Route::get('users/import/template', [Admin\AccountImportController::class, 'template'])->name('users.import.template');
+    Route::post('users/import', [Admin\AccountImportController::class, 'store'])->name('users.import');
     Route::resource('users', Admin\UserController::class)->except('show');
     Route::resource('classes', Admin\SchoolClassController::class)->parameters(['classes' => 'schoolClass']);
     Route::post('classes/{schoolClass}/students', [Admin\SchoolClassController::class, 'addStudents'])->name('classes.students.store');
