@@ -1,0 +1,56 @@
+<x-layouts::app title="Dashboard">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-10">
+        <x-flash />
+
+        <section class="papan p-6 sm:p-8">
+            <h1 class="text-xl font-bold">Sekolah saat ini</h1>
+            <dl class="mt-5 flex flex-wrap items-end gap-x-14 gap-y-6">
+                @foreach ([['Siswa', $studentCount], ['Guru', $teacherCount], ['Kelas', $classCount]] as [$label, $total])
+                    <div class="flex flex-col-reverse">
+                        <dt class="mt-1 text-lg font-semibold">{{ $label }}</dt>
+                        <dd class="papan-angka" data-count="{{ $total }}">{{ number_format($total, 0, ',', '.') }}</dd>
+                    </div>
+                @endforeach
+            </dl>
+            @if ($studentsWithoutClass > 0)
+                <p class="mt-6 text-white/85">{{ $studentsWithoutClass }} siswa belum masuk kelas mana pun.</p>
+            @endif
+        </section>
+
+        <div class="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
+            <section>
+                <h2 class="bagian-judul">Kelas terbaru</h2>
+                <ul class="daftar mt-3">
+                    @forelse ($classes as $class)
+                        <li>
+                            <div>
+                                <p class="font-semibold">{{ $class->name }}</p>
+                                <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->teacher->name }}, {{ $class->students_count }} siswa</p>
+                            </div>
+                            <flux:button size="sm" variant="ghost" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
+                        </li>
+                    @empty
+                        <li class="text-zinc-600 dark:text-zinc-300">Belum ada kelas.</li>
+                    @endforelse
+                </ul>
+            </section>
+
+            <section>
+                <div class="flex items-center justify-between gap-4">
+                    <h2 class="bagian-judul">Badge paling banyak diraih</h2>
+                    <a href="{{ route('admin.badges.index') }}" class="text-sm font-semibold underline underline-offset-4">Kelola badge</a>
+                </div>
+                <ul class="daftar mt-3">
+                    @forelse ($badges as $badge)
+                        <li>
+                            <div class="flex items-center gap-3"><x-badge-icon :badge="$badge" /> <p class="font-semibold">{{ $badge->name }}</p></div>
+                            <p class="text-sm">{{ $badge->users_count }} siswa</p>
+                        </li>
+                    @empty
+                        <li class="text-zinc-600 dark:text-zinc-300">Belum ada badge. Tambahkan lewat Kelola badge.</li>
+                    @endforelse
+                </ul>
+            </section>
+        </div>
+    </div>
+</x-layouts::app>

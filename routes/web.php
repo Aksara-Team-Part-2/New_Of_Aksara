@@ -21,18 +21,16 @@ Route::middleware(['auth'])->get('dashboard', function () {
     });
 })->name('dashboard');
 
-// Dashboard per peran. Sementara memakai view bawaan starter kit; nanti diganti
-// Admin\DashboardController, Teacher\DashboardController, dan Student\DashboardController
-// milik Nadhwa (KONVENSI bagian 5). Route fitur lain ditambahkan di grup yang sama.
+// Dashboard per peran (KONVENSI bagian 5). Route fitur lain ditambahkan di grup yang sama.
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Gamifikasi (Luthfi)
     Route::resource('badges', Admin\BadgeController::class)->except('show');
 });
 
 Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [Teacher\DashboardController::class, 'index'])->name('dashboard');
 
     // Kuis (Luthfi)
     Route::resource('classes.quizzes', Teacher\QuizController::class)
@@ -49,7 +47,7 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
 });
 
 Route::middleware(['auth', 'role:student'])->prefix('student')->name('student.')->group(function () {
-    Route::view('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', [Student\DashboardController::class, 'index'])->name('dashboard');
 
     // Kuis (Luthfi)
     Route::get('classes/{schoolClass}/quizzes', [Student\QuizController::class, 'index'])->name('classes.quizzes.index');
