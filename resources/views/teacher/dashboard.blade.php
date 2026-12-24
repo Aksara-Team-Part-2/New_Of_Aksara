@@ -17,8 +17,11 @@
             <section>
                 <h2 class="bagian-judul flex items-center gap-2"><x-icon name="bell" class="text-biru dark:text-accent-content" /> Siswa yang perlu perhatian</h2>
                 <ul class="daftar mt-3">
-                    @foreach ($attention as $className => $students)
-                        <li><p class="font-semibold">{{ $className }}</p><p>{{ $students->pluck('name')->join(', ') }}</p></li>
+                    @foreach ($attention as $row)
+                        <li>
+                            <a href="{{ route('teacher.classes.needs-attention', $row['class']) }}" class="font-semibold underline-offset-4 hover:underline">{{ $row['class']->name }}</a>
+                            <p>{{ $row['students']->pluck('name')->join(', ') }}</p>
+                        </li>
                     @endforeach
                 </ul>
             </section>
@@ -31,7 +34,7 @@
                     @forelse ($ungraded as $submission)
                         <li>
                             <div class="min-w-0">
-                                <p class="font-semibold">{{ $submission->student->name }}</p>
+                                <a href="{{ route('teacher.assignments.submissions.index', $submission->assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $submission->student->name }}</a>
                                 <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $submission->assignment->title }}, {{ $submission->assignment->schoolClass->name }}</p>
                             </div>
                             <p class="text-sm">{{ $submission->submitted_at->format('d/m/Y H.i') }}{{ $submission->isLate() ? ', terlambat' : '' }}</p>
@@ -48,7 +51,7 @@
                     @forelse ($assignments as $assignment)
                         <li data-tugas>
                             <div class="min-w-0">
-                                <p class="font-semibold">{{ $assignment->title }}</p>
+                                <a href="{{ route('teacher.assignments.submissions.index', $assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $assignment->title }}</a>
                                 <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $assignment->schoolClass->name }}. {{ $assignment->submissions_count }} dari {{ $assignment->schoolClass->students_count }} siswa sudah mengumpulkan.</p>
                             </div>
                             <p class="sisa"><x-icon name="alarm-clock" />
@@ -68,7 +71,7 @@
                 @forelse ($classes as $class)
                     <li>
                         <div>
-                            <p class="font-semibold">{{ $class->name }}</p>
+                            <a href="{{ route('teacher.classes.show', $class) }}" class="font-semibold underline-offset-4 hover:underline">{{ $class->name }}</a>
                             <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->students_count }} siswa, {{ $class->quizzes_count }} kuis</p>
                         </div>
                         <div class="flex gap-2">

@@ -24,7 +24,7 @@
                     @forelse ($classes as $class)
                         <li>
                             <div>
-                                <p class="font-semibold">{{ $class->name }}</p>
+                                <a href="{{ route('admin.classes.show', $class) }}" class="font-semibold underline-offset-4 hover:underline">{{ $class->name }}</a>
                                 <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->teacher->name }}, {{ $class->students_count }} siswa</p>
                             </div>
                             <flux:button size="sm" variant="ghost" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>

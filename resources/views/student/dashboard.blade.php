@@ -43,7 +43,7 @@
                     @forelse ($assignments as $assignment)
                         <li data-tugas>
                             <div class="min-w-0">
-                                <p class="font-semibold">{{ $assignment->title }}</p>
+                                <a href="{{ route('student.assignments.show', $assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $assignment->title }}</a>
                                 <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $assignment->schoolClass->name }}. Dikumpulkan sekarang dapat {{ $pointsNow[$assignment->id] }} XP.</p>
                             </div>
                             <p class="sisa"><x-icon name="alarm-clock" />
@@ -83,7 +83,7 @@
                 @forelse ($classes as $class)
                     <li>
                         <div>
-                            <p class="font-semibold">{{ $class->name }}</p>
+                            <a href="{{ route('student.classes.show', $class) }}" class="font-semibold underline-offset-4 hover:underline">{{ $class->name }}</a>
                             <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->teacher->name }}</p>
                         </div>
                         <div class="flex gap-2">

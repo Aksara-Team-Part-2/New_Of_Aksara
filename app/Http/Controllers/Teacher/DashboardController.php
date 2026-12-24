@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Teacher;
 
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
+use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
 use App\Services\MonitoringService;
@@ -39,10 +40,9 @@ class DashboardController extends Controller
                 ->orderBy('deadline')
                 ->take(5)
                 ->get(),
-            // Isinya mengikuti MonitoringService; bagian ini tidak tampil selama daftarnya kosong.
             'attention' => $classes
-                ->mapWithKeys(fn ($class) => [$class->name => $monitoring->studentsNeedingAttention($class)])
-                ->filter(fn ($students) => $students->isNotEmpty()),
+                ->map(fn (SchoolClass $class) => ['class' => $class, 'students' => $monitoring->studentsNeedingAttention($class)])
+                ->filter(fn (array $row) => $row['students']->isNotEmpty()),
         ]);
     }
 }

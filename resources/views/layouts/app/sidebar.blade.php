@@ -23,34 +23,61 @@
                         Dashboard
                     </flux:sidebar.item>
 
-                    {{-- Gamifikasi (Luthfi) --}}
                     @if (auth()->user()->isAdmin())
+                        <flux:sidebar.item icon="users" :href="route('admin.users.index')" :current="request()->routeIs('admin.users.*')">
+                            Akun
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="academic-cap" :href="route('admin.classes.index')" :current="request()->routeIs('admin.classes.*')">
+                            Kelas
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="calendar" :href="route('admin.schedules.index')" :current="request()->routeIs('admin.schedules.*')">
+                            Jadwal
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="trophy" :href="route('admin.badges.index')" :current="request()->routeIs('admin.badges.*')">
                             Master badge
                         </flux:sidebar.item>
                     @endif
 
+                    @if (auth()->user()->isTeacher())
+                        <flux:sidebar.item icon="academic-cap" :href="route('teacher.classes.index')" :current="request()->routeIs('teacher.classes.index')">
+                            Kelas saya
+                        </flux:sidebar.item>
+                    @endif
+
                     @if (auth()->user()->isStudent())
+                        <flux:sidebar.item icon="academic-cap" :href="route('student.classes.index')" :current="request()->routeIs('student.classes.index')">
+                            Kelas saya
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="document-chart-bar" :href="route('student.grades.report')" :current="request()->routeIs('student.grades.*')">
+                            Rapor nilai
+                        </flux:sidebar.item>
                         <flux:sidebar.item icon="star" :href="route('student.achievements.index')" :current="request()->routeIs('student.achievements.*')">
                             Pencapaian
                         </flux:sidebar.item>
                     @endif
                 </div>
 
-                {{-- Kuis dan leaderboard per kelas (Luthfi). Nadhwa boleh memindahkannya ke halaman kelas. --}}
+                {{-- Pintasan per kelas. --}}
                 @if (auth()->user()->isTeacher() || auth()->user()->isStudent())
                     @foreach ((auth()->user()->isTeacher() ? auth()->user()->teaches : auth()->user()->enrollments) as $kelas)
                         <div class="menu-grup">
                             <p class="menu-judul">{{ $kelas->name }}</p>
+                            <flux:sidebar.item icon="book-open" :tooltip="'Halaman kelas '.$kelas->name"
+                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.show' : 'student.classes.show', $kelas)"
+                                :current="request()->routeIs('*.classes.show') && $kelas->is(request()->route('schoolClass'))">
+                                Halaman kelas
+                            </flux:sidebar.item>
                             <flux:sidebar.item icon="clipboard-document-check" :tooltip="'Kuis '.$kelas->name"
                                 :href="route(auth()->user()->isTeacher() ? 'teacher.classes.quizzes.index' : 'student.classes.quizzes.index', $kelas)"
                                 :current="request()->routeIs('*.classes.quizzes.index') && $kelas->is(request()->route('schoolClass'))">
                                 Kuis
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="chart-bar" :tooltip="'Leaderboard '.$kelas->name" :href="route('classes.leaderboard', $kelas)"
-                                :current="request()->routeIs('classes.leaderboard') && $kelas->is(request()->route('schoolClass'))">
-                                Leaderboard
-                            </flux:sidebar.item>
+                            @can('viewLeaderboard', $kelas)
+                                <flux:sidebar.item icon="chart-bar" :tooltip="'Leaderboard '.$kelas->name" :href="route('classes.leaderboard', $kelas)"
+                                    :current="request()->routeIs('classes.leaderboard') && $kelas->is(request()->route('schoolClass'))">
+                                    Leaderboard
+                                </flux:sidebar.item>
+                            @endcan
                         </div>
                     @endforeach
                 @endif

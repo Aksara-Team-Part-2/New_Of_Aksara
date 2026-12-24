@@ -46,6 +46,12 @@ class Submission extends Model implements CodedModel
         return $this->submitted_at->greaterThan($this->assignment->deadline);
     }
 
+    /** Sudah diberi nilai guru, sehingga tidak bisa diganti atau dihapus siswa (D-30). */
+    public function isGraded(): bool
+    {
+        return $this->grade !== null;
+    }
+
     /**
      * @return BelongsTo<Assignment, $this>
      */
