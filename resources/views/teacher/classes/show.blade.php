@@ -44,7 +44,7 @@
                                 @endif
                             </div>
                             <div class="flex items-center gap-3 text-sm">
-                                <a href="{{ route('teacher.materials.show', $material) }}" class="underline" aria-label="Unduh materi {{ $material->title }}">Unduh</a>
+                                <a href="{{ route('teacher.materials.show', $material) }}" data-unduh class="underline" aria-label="Unduh materi {{ $material->title }}">Unduh</a>
                                 <a href="{{ route('teacher.materials.edit', $material) }}" class="underline" aria-label="Ubah materi {{ $material->title }}">Ubah</a>
                             </div>
                         </li>

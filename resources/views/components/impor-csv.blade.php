@@ -9,7 +9,7 @@
         @isset($unduh)
             {{ $unduh }}
         @else
-            <a href="{{ route($route.'.template') }}" class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
+            <a href="{{ route($route.'.template') }}" data-unduh class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
         @endisset
     </div>
 

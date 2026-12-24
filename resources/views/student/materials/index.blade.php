@@ -20,7 +20,7 @@
                         <tr class="border-b border-neutral-100 align-top dark:border-neutral-800">
                             <td class="py-2 pe-4">{{ $material->title }}</td>
                             <td class="py-2 pe-4">{{ $material->description }}</td>
-                            <td class="py-2 pe-4"><a href="{{ route('student.materials.download', $material) }}" class="underline">Unduh</a></td>
+                            <td class="py-2 pe-4"><a href="{{ route('student.materials.download', $material) }}" data-unduh class="underline">Unduh</a></td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="py-6 text-center text-neutral-500">Belum ada materi.</td></tr>

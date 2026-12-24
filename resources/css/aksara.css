@@ -460,3 +460,35 @@ html:not(.dark) :is([data-flux-main], [data-flux-header], [data-flux-sidebar]) {
     html { scroll-behavior: auto; }
     *, ::before, ::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Kemajuan unggah dan unduh ---------- */
+
+.transfer { width: 100%; min-width: 0; border: 1px solid var(--petak-garis); border-radius: .875rem; background: var(--petak); padding: .875rem 1rem; font-size: .875rem; }
+.transfer-atas, .transfer-bawah { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.transfer-nama { min-width: 0; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.transfer-persen { font-weight: 700; font-variant-numeric: tabular-nums; }
+.transfer-bilah { height: .5rem; margin-top: .625rem; overflow: hidden; border-radius: 99px; background: color-mix(in srgb, var(--angka) 18%, transparent); }
+.transfer-bilah > span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--angka); transition: width .2s linear; }
+.transfer-bawah { min-height: 2.75rem; margin-bottom: -.5rem; font-variant-numeric: tabular-nums; }
+.transfer-bawah button { flex-shrink: 0; min-height: 2.75rem; padding-inline: .5rem; margin-inline-end: -.5rem; border-radius: .5rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.transfer-bawah button:hover { text-decoration-thickness: 2px; }
+.transfer[data-gagal] .transfer-bawah p { color: #b42318; }
+.dark .transfer[data-gagal] .transfer-bawah p { color: #ff9d8f; }
+
+/* Lamanya tidak diketahui, jadi bilahnya berjalan dan tidak menampilkan persen. */
+.transfer[data-menunggu] .transfer-bilah > span { width: 35% !important; animation: menunggu 1.4s ease-in-out infinite; }
+
+@keyframes menunggu {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(286%); }
+}
+
+.transfer-rak { position: fixed; right: 1rem; bottom: 1rem; z-index: 60; display: grid; gap: .5rem; width: min(24rem, calc(100vw - 2rem)); }
+.transfer-rak .transfer { box-shadow: 0 8px 24px rgb(3 21 92 / .16); }
+
+button[aria-disabled='true'] { opacity: .6; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+    .transfer-bilah > span { transition: none; }
+    .transfer[data-menunggu] .transfer-bilah > span { width: 100% !important; opacity: .45; animation: none; }
+}

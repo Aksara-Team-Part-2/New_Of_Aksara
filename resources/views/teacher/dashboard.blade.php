@@ -20,7 +20,7 @@
             'feedback' => 'Boleh kosong, maksimal 1000 karakter.',
         ]">
             <x-slot:unduh>
-                <form method="GET" action="{{ route('teacher.grades.import.template') }}" class="flex w-full flex-wrap items-end gap-3">
+                <form method="GET" action="{{ route('teacher.grades.import.template') }}" data-unduh class="flex w-full flex-wrap items-end gap-3">
                     <div class="min-w-0 flex-1 basis-64">
                         <flux:select name="assignment" label="Tugas yang akan dinilai">
                             <option value="">Semua yang belum dinilai ({{ $ungradedCount }} kiriman)</option>

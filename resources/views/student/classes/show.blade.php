@@ -44,7 +44,7 @@
                                     <p class="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">{{ $material->description }}</p>
                                 @endif
                             </div>
-                            <flux:button size="sm" :href="route('student.materials.download', $material)" aria-label="Unduh materi {{ $material->title }}">Unduh</flux:button>
+                            <flux:button size="sm" :href="route('student.materials.download', $material)" data-unduh aria-label="Unduh materi {{ $material->title }}">Unduh</flux:button>
                         </li>
                     @empty
                         <li class="text-zinc-600 dark:text-zinc-300">Belum ada materi.</li>

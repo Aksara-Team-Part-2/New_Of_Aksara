@@ -5,7 +5,7 @@
                 <flux:heading size="xl">Rekap nilai</flux:heading>
                 <flux:text>{{ $schoolClass->name }}</flux:text>
             </div>
-            <flux:button variant="primary" :href="route('teacher.classes.recap.export', $schoolClass)">Unduh Excel</flux:button>
+            <flux:button variant="primary" :href="route('teacher.classes.recap.export', $schoolClass)" data-unduh>Unduh Excel</flux:button>
         </div>
 
         <div class="overflow-x-auto">
