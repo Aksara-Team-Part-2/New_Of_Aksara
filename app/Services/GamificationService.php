@@ -20,12 +20,19 @@ class GamificationService
 {
     /**
      * Catat XP kiriman tugas: tepat waktu +10 sampai +20 (makin awal makin besar), terlambat +3 (FR-40).
-     * Mengembalikan null bila kiriman itu sudah pernah diberi XP (FR-41).
+     * Satu kiriman hanya punya satu catatan XP (FR-41). Bila berkasnya diganti, catatan itu dihitung ulang
+     * dari waktu kiriman terakhir, supaya berkas asal di hari pertama tidak mengunci bonus penuh.
      */
-    public function awardForSubmission(Submission $submission): ?PointLog
+    public function awardForSubmission(Submission $submission): PointLog
     {
-        if ($submission->pointLog()->exists()) {
-            return null;
+        $log = $submission->pointLog()->first();
+
+        if ($log !== null) {
+            $log->update(['points' => $this->pointsForAssignment($submission->assignment, $submission->submitted_at)]);
+            $this->recalculateTotal($submission->student);
+            $this->evaluateBadges($submission->student);
+
+            return $log;
         }
 
         return $this->record($submission->student, $submission->assignment->class_id, [

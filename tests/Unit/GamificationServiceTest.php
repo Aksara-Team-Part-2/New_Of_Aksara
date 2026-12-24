@@ -62,8 +62,8 @@ class GamificationServiceTest extends TestCase
     {
         $siswa = User::factory()->student()->create();
 
-        $this->assertSame(10, $this->service->awardForSubmission($this->kiriman($siswa, 0))?->points);
-        $this->assertSame(3, $this->service->awardForSubmission($this->kiriman($siswa, 1))?->points);
+        $this->assertSame(10, $this->service->awardForSubmission($this->kiriman($siswa, 0))->points);
+        $this->assertSame(3, $this->service->awardForSubmission($this->kiriman($siswa, 1))->points);
         $this->assertSame(13, $siswa->fresh()?->total_points);
     }
 
@@ -81,7 +81,7 @@ class GamificationServiceTest extends TestCase
         foreach ([$dibuat, $dibuat->copy()->addDays(5), $deadline] as $waktuKirim) {
             $siswa = User::factory()->student()->create();   // satu siswa hanya boleh satu kiriman per tugas
             $kiriman = Submission::factory()->for($tugas)->for($siswa, 'student')->create(['submitted_at' => $waktuKirim]);
-            $xp[] = $this->service->awardForSubmission($kiriman)?->points;
+            $xp[] = $this->service->awardForSubmission($kiriman)->points;
         }
 
         $this->assertSame([20, 15, 10], $xp);
@@ -94,13 +94,29 @@ class GamificationServiceTest extends TestCase
         $kiriman = $this->kiriman($siswa, 0);
         $pengerjaan = $this->pengerjaan($siswa, 0);
 
-        $this->assertNotNull($this->service->awardForSubmission($kiriman));
-        $this->assertNull($this->service->awardForSubmission($kiriman));
+        $this->assertTrue($this->service->awardForSubmission($kiriman)->is($this->service->awardForSubmission($kiriman)));
         $this->assertNotNull($this->service->awardForQuizAttempt($pengerjaan));
         $this->assertNull($this->service->awardForQuizAttempt($pengerjaan));
 
         $this->assertDatabaseCount('point_logs', 2);
         $this->assertSame(20, $siswa->fresh()?->total_points);
+    }
+
+    /** FR-41: berkas diganti, XP dihitung ulang dari waktu kiriman terakhir */
+    public function test_xp_dihitung_ulang_saat_berkas_diganti(): void
+    {
+        $dibuat = Carbon::parse('2026-12-01 08:00:00');
+        $this->travelTo($dibuat);
+        $tugas = Assignment::factory()->for($this->kelas)->create(['deadline' => $dibuat->copy()->addDays(10)]);
+        $siswa = User::factory()->student()->create();
+        $kiriman = Submission::factory()->for($tugas)->for($siswa, 'student')->create(['submitted_at' => $dibuat]);
+        $this->assertSame(20, $this->service->awardForSubmission($kiriman)->points);
+
+        $kiriman->update(['submitted_at' => $dibuat->copy()->addDays(9)]);
+
+        $this->assertSame(11, $this->service->awardForSubmission($kiriman)->points);
+        $this->assertDatabaseCount('point_logs', 1);
+        $this->assertSame(11, $siswa->fresh()?->total_points);
     }
 
     /** FR-42: XP kuis +10 berapa pun skornya */

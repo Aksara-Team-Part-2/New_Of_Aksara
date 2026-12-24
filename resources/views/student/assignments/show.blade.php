@@ -15,6 +15,9 @@
         @if ($submission)
             <div class="rounded-lg border border-neutral-200 p-4 text-sm dark:border-neutral-700">
                 <p>Dikumpulkan {{ $submission->submitted_at->format('d/m/Y H:i') }} · {{ $submission->isLate() ? 'Terlambat' : 'Tepat waktu' }}</p>
+                @if ($submission->pointLog)
+                    <p>XP: {{ $submission->pointLog->points }}</p>
+                @endif
                 <p>Nilai: {{ $submission->grade ?? 'Belum dinilai' }}</p>
                 @if ($submission->feedback)
                     <p>Feedback: {{ $submission->feedback }}</p>
@@ -30,6 +33,9 @@
                 @csrf
                 <flux:input type="file" name="file" required
                     label="{{ $submission ? 'Ganti berkas' : 'Berkas jawaban' }} (PDF, DOC, DOCX, JPG, PNG; maks. {{ config('aksara.uploads.submission.max_kb') / 1024 }} MB)" />
+                <p class="text-sm">
+                    {{ $submission ? "Kalau berkasnya diganti sekarang, XP dihitung ulang menjadi {$pointsNow} XP." : "Dikumpulkan sekarang dapat {$pointsNow} XP." }}
+                </p>
                 <div><flux:button type="submit" variant="primary">Kumpulkan</flux:button></div>
             </form>
         @endif
