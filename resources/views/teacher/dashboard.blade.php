@@ -20,7 +20,7 @@
                     @foreach ($attention as $row)
                         <li>
                             <a href="{{ route('teacher.classes.needs-attention', $row['class']) }}" class="font-semibold underline-offset-4 hover:underline">{{ $row['class']->name }}</a>
-                            <p>{{ $row['students']->pluck('name')->join(', ') }}</p>
+                            <p>{{ $row['students']->take(5)->pluck('name')->join(', ') }}{{ $row['students']->count() > 5 ? ', dan '.($row['students']->count() - 5).' lainnya' : '' }}</p>
                         </li>
                     @endforeach
                 </ul>
@@ -64,6 +64,28 @@
                 </ul>
             </section>
         </div>
+
+        <x-impor-csv id="impor-nilai" title="Nilai tugas lewat CSV" route="teacher.grades.import" :columns="[
+            'assignment_id' => 'Sudah terisi. Jangan diubah, ini penanda tugasnya.',
+            'student_id' => 'Sudah terisi. Jangan diubah, ini penanda siswanya.',
+            'grade' => 'Angka bulat 0 sampai 100. Kosongkan kalau belum mau dinilai.',
+            'feedback' => 'Boleh kosong, maksimal 1000 karakter.',
+        ]">
+            <x-slot:unduh>
+                <form method="GET" action="{{ route('teacher.grades.import.template') }}" class="flex w-full flex-wrap items-end gap-3">
+                    <div class="min-w-0 flex-1 basis-64">
+                        <flux:select name="assignment" label="Tugas yang akan dinilai">
+                            <option value="">Semua yang belum dinilai ({{ $ungradedCount }} kiriman)</option>
+                            @foreach ($gradable as $assignment)
+                                <option value="{{ $assignment->id }}">{{ $assignment->title }}, {{ $assignment->schoolClass->name }} ({{ $assignment->ungraded_count }} dari {{ $assignment->submissions_count }} belum dinilai)</option>
+                            @endforeach
+                        </flux:select>
+                    </div>
+                    <flux:button type="submit">Unduh template</flux:button>
+                </form>
+            </x-slot:unduh>
+            <p class="mt-3 max-w-[75ch] text-zinc-600 dark:text-zinc-300">Template hanya memuat siswa yang sudah mengumpulkan. Kolom assignment dan name cuma untuk memudahkan membaca. Nilai yang sudah ada akan diganti dengan isi berkas.</p>
+        </x-impor-csv>
 
         <section>
             <h2 class="bagian-judul">Kelas yang diampu</h2>

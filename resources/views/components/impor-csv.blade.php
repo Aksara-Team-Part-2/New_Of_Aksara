@@ -6,7 +6,11 @@
 <section id="{{ $id }}" {{ $attributes }}>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="bagian-judul">{{ $title }}</h2>
-        <a href="{{ route($route.'.template') }}" class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
+        @isset($unduh)
+            {{ $unduh }}
+        @else
+            <a href="{{ route($route.'.template') }}" class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
+        @endisset
     </div>
 
     <form method="POST" action="{{ route($route) }}" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-end gap-3">

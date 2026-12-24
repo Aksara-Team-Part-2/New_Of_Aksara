@@ -43,7 +43,7 @@ class CsvFile
         $rows = collect();
 
         for ($line = 2; ! $csv->eof(); $line++) {
-            $cells = array_map(fn (?string $cell) => trim((string) $cell), $csv->fgetcsv($delimiter, '"', '') ?: []);
+            $cells = array_map(fn (?string $cell) => $this->unquote(trim((string) $cell)), $csv->fgetcsv($delimiter, '"', '') ?: []);
 
             if (implode('', $cells) !== '') {
                 $rows->put($line, array_combine($header, array_slice(array_pad($cells, count($header), ''), 0, count($header))));
@@ -71,7 +71,7 @@ class CsvFile
         $csv->fwrite(self::BOM);
 
         foreach ([$header, ...$rows] as $row) {
-            $csv->fputcsv($row, ';', '"', '', "\r\n");
+            $csv->fputcsv(array_map($this->quote(...), $row), ';', '"', '', "\r\n");
         }
 
         $length = (int) $csv->ftell();
@@ -83,6 +83,17 @@ class CsvFile
             'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Content-Length' => (string) strlen($content),
         ]);
+    }
+
+    /** Teks yang diawali =, +, -, atau @ bisa dijalankan Excel sebagai rumus, jadi diberi tanda petik. */
+    private function quote(string|int|null $cell): string
+    {
+        return preg_match('/^[=+\-@]/', (string) $cell) === 1 ? "'{$cell}" : (string) $cell;
+    }
+
+    private function unquote(string $cell): string
+    {
+        return (string) preg_replace("/^'(?=[=+\-@])/", '', $cell);
     }
 
     /** Excel di Windows sering menyimpan CSV bukan sebagai UTF-8. */

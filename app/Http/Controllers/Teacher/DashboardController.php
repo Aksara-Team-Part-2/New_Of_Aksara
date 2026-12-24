@@ -32,6 +32,14 @@ class DashboardController extends Controller
             'classes' => $classes,
             'ungradedCount' => $ungraded()->count(),
             'ungraded' => $ungraded()->with(['student', 'assignment.schoolClass'])->oldest('submitted_at')->take(5)->get(),
+            'gradable' => Assignment::query()
+                ->with('schoolClass')
+                ->withCount(['submissions', 'submissions as ungraded_count' => fn (Builder $query) => $query->whereNull('grade')])
+                ->whereIn('class_id', $classes->modelKeys())
+                ->has('submissions')
+                ->latest('deadline')
+                ->take(50)
+                ->get(),
             'assignments' => Assignment::query()
                 ->with(['schoolClass' => fn ($query) => $query->withCount('students')])
                 ->withCount('submissions')

@@ -5,7 +5,12 @@
                 <flux:heading size="xl">Kiriman: {{ $assignment->title }}</flux:heading>
                 <flux:text>Deadline: {{ $assignment->deadline->format('d/m/Y H:i') }}</flux:text>
             </div>
-            
+            @if ($submissions->isNotEmpty())
+                <div class="flex flex-wrap gap-2">
+                    <flux:button :href="route('teacher.grades.import.template', ['assignment' => $assignment])">Unduh template nilai</flux:button>
+                    <flux:button :href="route('teacher.dashboard').'#impor-nilai'">Unggah nilai CSV</flux:button>
+                </div>
+            @endif
         </div>
 
         <x-flash />

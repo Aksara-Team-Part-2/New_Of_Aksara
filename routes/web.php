@@ -53,6 +53,8 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::get('assignments/{assignment}/submissions', [Teacher\SubmissionController::class, 'index'])->name('assignments.submissions.index');
     Route::get('submissions/{submission}/download', [Teacher\SubmissionController::class, 'download'])->name('submissions.download');
     Route::patch('submissions/{submission}/grade', [Teacher\SubmissionController::class, 'grade'])->name('submissions.grade');
+    Route::get('grades/import/template', [Teacher\GradeImportController::class, 'template'])->name('grades.import.template');
+    Route::post('grades/import', [Teacher\GradeImportController::class, 'store'])->name('grades.import');
     Route::get('classes/{schoolClass}/recap', [Teacher\GradeController::class, 'recap'])->name('classes.recap');
     Route::get('classes/{schoolClass}/recap/export', [Teacher\MonitoringController::class, 'exportRecap'])->name('classes.recap.export');
     Route::get('classes/{schoolClass}/needs-attention', [Teacher\MonitoringController::class, 'needsAttention'])->name('classes.needs-attention');
