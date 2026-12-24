@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Assignment;
 use App\Models\Badge;
 use App\Models\PointLog;
 use App\Models\QuizAttempt;
 use App\Models\SchoolClass;
 use App\Models\Submission;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
 /**
@@ -18,34 +20,41 @@ class GamificationService
 {
     /**
      * Catat XP kiriman tugas: tepat waktu +10 sampai +20 (makin awal makin besar), terlambat +3 (FR-40).
-     * Mengembalikan null bila kiriman itu sudah pernah diberi XP (FR-41).
+     * Satu kiriman hanya punya satu catatan XP (FR-41). Bila berkasnya diganti, catatan itu dihitung ulang
+     * dari waktu kiriman terakhir, supaya berkas asal di hari pertama tidak mengunci bonus penuh.
      */
-    public function awardForSubmission(Submission $submission): ?PointLog
+    public function awardForSubmission(Submission $submission): PointLog
     {
-        if ($submission->pointLog()->exists()) {
-            return null;
+        $log = $submission->pointLog()->first();
+
+        if ($log !== null) {
+            $log->update(['points' => $this->pointsForAssignment($submission->assignment, $submission->submitted_at)]);
+            $this->recalculateTotal($submission->student);
+            $this->evaluateBadges($submission->student);
+
+            return $log;
         }
 
         return $this->record($submission->student, $submission->assignment->class_id, [
             'submission_id' => $submission->id,
-        ], $this->submissionPoints($submission));
+        ], $this->pointsForAssignment($submission->assignment, $submission->submitted_at));
     }
 
     /**
-     * XP tugas (FR-40, D-03). Terlambat +3. Tepat waktu +10 ditambah bonus 0-10:
+     * XP tugas bila dikumpulkan pada waktu $at (FR-40, D-03). Terlambat +3. Tepat waktu +10 ditambah bonus 0-10:
      * bonus penuh bila dikumpulkan saat tugas baru dibuat, 0 bila tepat di deadline,
      * sebanding dengan sisa waktu terhadap lama pengerjaan (dibuat sampai deadline).
+     * Dipakai juga dashboard siswa untuk menampilkan XP bila dikumpulkan sekarang.
      */
-    private function submissionPoints(Submission $submission): int
+    public function pointsForAssignment(Assignment $assignment, CarbonInterface $at): int
     {
-        if ($submission->isLate()) {
+        if ($at->greaterThan($assignment->deadline)) {
             return (int) config('aksara.xp.late');
         }
 
-        $assignment = $submission->assignment;
         $deadline = $assignment->deadline->getTimestamp();
         $window = $assignment->created_at === null ? 0 : $deadline - $assignment->created_at->getTimestamp();
-        $remaining = $deadline - $submission->submitted_at->getTimestamp();
+        $remaining = $deadline - $at->getTimestamp();
 
         $bonus = 0;
         if ($window > 0) {

@@ -5,7 +5,12 @@
                 <flux:heading size="xl">Kiriman: {{ $assignment->title }}</flux:heading>
                 <flux:text>Deadline: {{ $assignment->deadline->format('d/m/Y H:i') }}</flux:text>
             </div>
-            
+            @if ($submissions->isNotEmpty())
+                <div class="flex flex-wrap gap-2">
+                    <flux:button :href="route('teacher.grades.import.template', ['assignment' => $assignment])" data-unduh>Unduh template nilai</flux:button>
+                    <flux:button :href="route('teacher.dashboard').'#impor-nilai'">Unggah nilai CSV</flux:button>
+                </div>
+            @endif
         </div>
 
         <x-flash />
@@ -30,7 +35,7 @@
                                     {{ $submission->isLate() ? 'Terlambat' : 'Tepat waktu' }}<br>
                                     <span class="text-neutral-500">{{ $submission->submitted_at->format('d/m/Y H:i') }}</span>
                                 @endif</td>
-                            <td class="py-2 pe-4">@if ($submission)<a href="{{ route('teacher.submissions.download', $submission) }}" class="underline">Unduh</a>@endif</td>
+                            <td class="py-2 pe-4">@if ($submission)<a href="{{ route('teacher.submissions.download', $submission) }}" data-unduh class="underline">Unduh</a>@endif</td>
                             <td class="py-2 pe-4">@if ($submission)
                                     <form method="POST" action="{{ route('teacher.submissions.grade', $submission) }}" class="flex flex-wrap items-center gap-2">
                                         @csrf

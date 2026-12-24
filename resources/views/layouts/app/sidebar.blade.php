@@ -2,18 +2,25 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
     <head>
         @include('partials.head')
+        <script>
+            // Sebelum halaman digambar, supaya sidebar yang disimpan tertutup tidak melompat.
+            try {
+                document.documentElement.toggleAttribute('data-sidebar-tutup', localStorage.getItem('flux-sidebar-collapsed-desktop') === 'true');
+            } catch (error) {}
+        </script>
     </head>
-    <body class="min-h-screen bg-white dark:bg-zinc-800">
-        <flux:sidebar sticky collapsible="mobile" class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+    <body class="min-h-screen bg-white dark:bg-zinc-800" data-peran="{{ auth()->user()->role }}">
+        <flux:sidebar sticky collapsible class="border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header>
                 <x-app-logo :sidebar="true" href="{{ route('dashboard') }}" wire:navigate />
-                <flux:sidebar.collapse class="lg:hidden" />
+                <x-sidebar-toggle />
             </flux:sidebar.header>
 
             <flux:sidebar.nav>
-                <flux:sidebar.group :heading="__('Platform')" class="grid">
-                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
-                        {{ __('Dashboard') }}
+                <div class="menu-grup">
+                    <p class="menu-judul">Menu</p>
+                    <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('*.dashboard')" wire:navigate>
+                        Dashboard
                     </flux:sidebar.item>
 
                     @if (auth()->user()->isAdmin())
@@ -48,24 +55,30 @@
                             Pencapaian
                         </flux:sidebar.item>
                     @endif
-                </flux:sidebar.group>
+                </div>
 
                 {{-- Pintasan per kelas. --}}
                 @if (auth()->user()->isTeacher() || auth()->user()->isStudent())
                     @foreach ((auth()->user()->isTeacher() ? auth()->user()->teaches : auth()->user()->enrollments) as $kelas)
-                        <flux:sidebar.group :heading="$kelas->name" class="grid">
-                            <flux:sidebar.item icon="book-open"
-                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.show' : 'student.classes.show', $kelas)">
+                        <div class="menu-grup">
+                            <p class="menu-judul">{{ $kelas->name }}</p>
+                            <flux:sidebar.item icon="book-open" :tooltip="'Halaman kelas '.$kelas->name"
+                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.show' : 'student.classes.show', $kelas)"
+                                :current="request()->routeIs('*.classes.show') && $kelas->is(request()->route('schoolClass'))">
                                 Halaman kelas
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="clipboard-document-check"
-                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.quizzes.index' : 'student.classes.quizzes.index', $kelas)">
+                            <flux:sidebar.item icon="clipboard-document-check" :tooltip="'Kuis '.$kelas->name"
+                                :href="route(auth()->user()->isTeacher() ? 'teacher.classes.quizzes.index' : 'student.classes.quizzes.index', $kelas)"
+                                :current="request()->routeIs('*.classes.quizzes.index') && $kelas->is(request()->route('schoolClass'))">
                                 Kuis
                             </flux:sidebar.item>
-                            <flux:sidebar.item icon="chart-bar" :href="route('classes.leaderboard', $kelas)">
-                                Leaderboard
-                            </flux:sidebar.item>
-                        </flux:sidebar.group>
+                            @can('viewLeaderboard', $kelas)
+                                <flux:sidebar.item icon="chart-bar" :tooltip="'Leaderboard '.$kelas->name" :href="route('classes.leaderboard', $kelas)"
+                                    :current="request()->routeIs('classes.leaderboard') && $kelas->is(request()->route('schoolClass'))">
+                                    Leaderboard
+                                </flux:sidebar.item>
+                            @endcan
+                        </div>
                     @endforeach
                 @endif
             </flux:sidebar.nav>
@@ -77,7 +90,7 @@
 
         <!-- Mobile User Menu -->
         <flux:header class="lg:hidden">
-            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" />
+            <flux:sidebar.toggle class="lg:hidden" icon="bars-2" inset="left" aria-label="Buka menu" />
 
             <flux:spacer />
 
@@ -108,7 +121,7 @@
 
                     <flux:menu.radio.group>
                         <flux:menu.item :href="route('profile.edit')" icon="cog" wire:navigate>
-                            {{ __('Settings') }}
+                            Pengaturan
                         </flux:menu.item>
                     </flux:menu.radio.group>
 
@@ -123,7 +136,7 @@
                             class="w-full cursor-pointer"
                             data-test="logout-button"
                         >
-                            {{ __('Log out') }}
+                            Keluar
                         </flux:menu.item>
                     </form>
                 </flux:menu>

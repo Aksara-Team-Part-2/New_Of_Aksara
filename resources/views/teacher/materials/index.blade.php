@@ -20,7 +20,7 @@
                         <tr class="border-b border-neutral-100 align-top dark:border-neutral-800">
                             <td class="py-2 pe-4">{{ $material->title }}</td>
                             <td class="py-2 pe-4">{{ $material->description }}</td>
-                            <td class="py-2 pe-4"><a href="{{ route('teacher.materials.show', $material) }}" class="underline">Unduh</a> · <a href="{{ route('teacher.materials.edit', $material) }}" class="underline">Ubah</a> · <x-confirm-delete :name="'hapus-materi-'.$material->id" :action="route('teacher.materials.destroy', $material)" message="Materi dan berkasnya akan dihapus." /></td>
+                            <td class="py-2 pe-4"><a href="{{ route('teacher.materials.show', $material) }}" data-unduh class="underline">Unduh</a> · <a href="{{ route('teacher.materials.edit', $material) }}" class="underline">Ubah</a> · <x-confirm-delete :name="'hapus-materi-'.$material->id" :action="route('teacher.materials.destroy', $material)" message="Materi dan berkasnya akan dihapus." /></td>
                         </tr>
                     @empty
                         <tr><td colspan="3" class="py-6 text-center text-neutral-500">Belum ada materi.</td></tr>

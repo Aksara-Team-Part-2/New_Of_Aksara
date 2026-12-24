@@ -28,8 +28,9 @@ class StoreClassStudentRequest extends FormRequest
         $schoolClass = $this->route('schoolClass');
 
         return [
-            'student_id' => [
-                'required', 'integer',
+            'student_ids' => ['required', 'array'],
+            'student_ids.*' => [
+                'required', 'integer', 'distinct',
                 Rule::exists('users', 'id')->where('role', User::ROLE_STUDENT),
                 Rule::unique('class_student', 'student_id')->where('class_id', $schoolClass->id),
             ],
@@ -42,7 +43,8 @@ class StoreClassStudentRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'student_id' => 'Siswa',
+            'student_ids' => 'Siswa',
+            'student_ids.*' => 'Siswa',
         ];
     }
 }

@@ -4,10 +4,30 @@
             <div>
                 <flux:heading size="xl">Akun guru dan siswa</flux:heading>
             </div>
-            <flux:button variant="primary" :href="route('admin.users.create')">Tambah akun</flux:button>
+            <div class="flex flex-wrap gap-2">
+                <flux:button :href="route('admin.dashboard').'#impor-akun'">Unggah CSV</flux:button>
+                <flux:button variant="primary" :href="route('admin.users.create')">Tambah akun</flux:button>
+            </div>
         </div>
 
         <x-flash />
+
+        <form method="GET" action="{{ route('admin.users.index') }}" role="search" class="flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-72">
+                <flux:input name="cari" type="search" icon="magnifying-glass" label="Cari akun" placeholder="Nama, email, atau ID" :value="$search" />
+            </div>
+            <div class="w-full sm:w-40">
+                <flux:select name="peran" label="Peran">
+                    <option value="">Semua</option>
+                    <option value="{{ \App\Models\User::ROLE_TEACHER }}" @selected($role === \App\Models\User::ROLE_TEACHER)>Guru</option>
+                    <option value="{{ \App\Models\User::ROLE_STUDENT }}" @selected($role === \App\Models\User::ROLE_STUDENT)>Siswa</option>
+                </flux:select>
+            </div>
+            <flux:button type="submit">Cari</flux:button>
+            @if ($search !== '' || $role !== null)
+                <flux:button variant="ghost" :href="route('admin.users.index')">Hapus filter</flux:button>
+            @endif
+        </form>
 
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
@@ -23,7 +43,7 @@
                             <td class="py-2 pe-4"><a href="{{ route('admin.users.edit', $user) }}" class="underline">Ubah</a> · <x-confirm-delete :name="'hapus-akun-'.$user->id" :action="route('admin.users.destroy', $user)" message="Akun dan seluruh datanya akan dihapus." /></td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="py-6 text-center text-neutral-500">Belum ada akun.</td></tr>
+                        <tr><td colspan="4" class="py-6 text-center text-neutral-500">{{ $search !== '' || $role !== null ? 'Tidak ada akun yang cocok dengan pencarian ini.' : 'Belum ada akun.' }}</td></tr>
                     @endforelse
                 </tbody>
             </table>

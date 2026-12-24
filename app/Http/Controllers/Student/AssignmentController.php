@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Assignment;
 use App\Models\SchoolClass;
+use App\Services\GamificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -26,13 +27,14 @@ class AssignmentController extends Controller
         return view('student.assignments.index', compact('schoolClass', 'assignments'));
     }
 
-    public function show(Request $request, Assignment $assignment): View
+    public function show(Request $request, Assignment $assignment, GamificationService $gamification): View
     {
         Gate::authorize('attend', $assignment->schoolClass);
 
         return view('student.assignments.show', [
             'assignment' => $assignment,
-            'submission' => $assignment->submissions()->where('student_id', $request->user()?->id)->first(),
+            'submission' => $assignment->submissions()->with('pointLog')->where('student_id', $request->user()?->id)->first(),
+            'pointsNow' => $gamification->pointsForAssignment($assignment, now()),
         ]);
     }
 }

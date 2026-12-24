@@ -4,7 +4,10 @@
             <div>
                 <flux:heading size="xl">Kelas</flux:heading>
             </div>
-            <flux:button variant="primary" :href="route('admin.classes.create')">Buat kelas</flux:button>
+            <div class="flex flex-wrap gap-2">
+                <flux:button :href="route('admin.dashboard').'#impor-kelas'">Unggah CSV</flux:button>
+                <flux:button variant="primary" :href="route('admin.classes.create')">Buat kelas</flux:button>
+            </div>
         </div>
 
         <x-flash />

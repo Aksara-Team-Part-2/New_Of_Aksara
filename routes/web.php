@@ -26,9 +26,13 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('dashboard', [Admin\DashboardController::class, 'index'])->name('dashboard');
 
     // Akun, kelas, dan jadwal (Nadhwa)
+    Route::get('users/import/template', [Admin\AccountImportController::class, 'template'])->name('users.import.template');
+    Route::post('users/import', [Admin\AccountImportController::class, 'store'])->name('users.import');
     Route::resource('users', Admin\UserController::class)->except('show');
+    Route::get('classes/import/template', [Admin\ClassImportController::class, 'template'])->name('classes.import.template');
+    Route::post('classes/import', [Admin\ClassImportController::class, 'store'])->name('classes.import');
     Route::resource('classes', Admin\SchoolClassController::class)->parameters(['classes' => 'schoolClass']);
-    Route::post('classes/{schoolClass}/students', [Admin\SchoolClassController::class, 'addStudent'])->name('classes.students.store');
+    Route::post('classes/{schoolClass}/students', [Admin\SchoolClassController::class, 'addStudents'])->name('classes.students.store');
     Route::delete('classes/{schoolClass}/students/{student}', [Admin\SchoolClassController::class, 'removeStudent'])->name('classes.students.destroy');
     Route::resource('schedules', Admin\ClassScheduleController::class)->except('show')->parameters(['schedules' => 'classSchedule']);
 
@@ -49,6 +53,8 @@ Route::middleware(['auth', 'role:teacher'])->prefix('teacher')->name('teacher.')
     Route::get('assignments/{assignment}/submissions', [Teacher\SubmissionController::class, 'index'])->name('assignments.submissions.index');
     Route::get('submissions/{submission}/download', [Teacher\SubmissionController::class, 'download'])->name('submissions.download');
     Route::patch('submissions/{submission}/grade', [Teacher\SubmissionController::class, 'grade'])->name('submissions.grade');
+    Route::get('grades/import/template', [Teacher\GradeImportController::class, 'template'])->name('grades.import.template');
+    Route::post('grades/import', [Teacher\GradeImportController::class, 'store'])->name('grades.import');
     Route::get('classes/{schoolClass}/recap', [Teacher\GradeController::class, 'recap'])->name('classes.recap');
     Route::get('classes/{schoolClass}/recap/export', [Teacher\MonitoringController::class, 'exportRecap'])->name('classes.recap.export');
     Route::get('classes/{schoolClass}/needs-attention', [Teacher\MonitoringController::class, 'needsAttention'])->name('classes.needs-attention');

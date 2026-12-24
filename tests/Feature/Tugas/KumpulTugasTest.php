@@ -43,23 +43,24 @@ class KumpulTugasTest extends TestCase
         ]);
     }
 
-    /** FR-18, FR-21, FR-41: kumpul lalu ganti berkas; XP hanya sekali dan berkas lama dihapus */
+    /** FR-18, FR-21, FR-41: kumpul lalu ganti berkas; XP dicatat sekali, dihitung ulang, dan berkas lama dihapus */
     public function test_siswa_mengumpulkan_dan_mengganti_berkas(): void
     {
         $this->get(route('student.classes.assignments.index', $this->assignment->class_id))->assertOk()->assertSee('Belum dikumpulkan');
         $this->upload()->assertSessionHasNoErrors();
         $first = Submission::query()->firstOrFail()->file_path;
 
-        $this->travel(1)->hours();
+        $this->travel(12)->hours();
         $this->upload('baru.pdf');
         $submission = Submission::query()->firstOrFail();
 
         $this->assertSame(1, Submission::query()->count());
         $this->assertSame(1, PointLog::query()->count());
+        $this->assertSame(15, PointLog::query()->firstOrFail()->points);
         $this->assertTrue($submission->submitted_at->isSameSecond(now()));
         Storage::disk(config('aksara.uploads.disk'))->assertMissing($first);
         Storage::disk(config('aksara.uploads.disk'))->assertExists($submission->file_path);
-        $this->get(route('student.assignments.show', $this->assignment))->assertOk()->assertSee('Tepat waktu');
+        $this->get(route('student.assignments.show', $this->assignment))->assertOk()->assertSee('Tepat waktu')->assertSee('XP dihitung ulang menjadi');
     }
 
     /** FR-18, FR-20: kiriman pertama setelah deadline diterima dan ditandai Terlambat */

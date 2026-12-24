@@ -96,4 +96,21 @@ class KelolaAkunTest extends TestCase
         $this->actingAs(User::factory()->teacher()->create())->get(route('admin.users.index'))->assertForbidden();
         $this->actingAs($this->admin)->delete(route('admin.users.destroy', $this->admin))->assertForbidden();
     }
+
+    /** Admin mencari akun menurut nama, email, atau ID dan menyaring peran */
+    public function test_admin_dapat_mencari_akun(): void
+    {
+        $budi = User::factory()->student()->create(['name' => 'Budi Santoso', 'email' => 'budi@aksara.test']);
+        User::factory()->teacher()->create(['name' => 'Budiman Guru', 'email' => 'guru@aksara.test']);
+        User::factory()->student()->create(['name' => 'Citra', 'email' => 'citra@aksara.test']);
+        $this->actingAs($this->admin);
+
+        $this->get(route('admin.users.index', ['cari' => 'budi']))->assertOk()
+            ->assertSee(['Budi Santoso', 'Budiman Guru'])->assertDontSee('Citra');
+        $this->get(route('admin.users.index', ['cari' => 'budi', 'peran' => User::ROLE_STUDENT]))
+            ->assertSee('Budi Santoso')->assertDontSee('Budiman Guru');
+        $this->get(route('admin.users.index', ['cari' => $budi->id]))->assertSee('Budi Santoso')->assertDontSee('Citra');
+        $this->get(route('admin.users.index', ['cari' => 'tidak ada']))->assertSee('Tidak ada akun yang cocok');
+        $this->get(route('admin.users.index', ['cari' => $this->admin->email]))->assertSee('Tidak ada akun yang cocok');
+    }
 }

@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
+@import '@flaticon/flaticon-uicons/css/regular/rounded.css';
+@import './aksara.css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -9,7 +11,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -23,16 +25,34 @@
     --color-zinc-900: #171717;
     --color-zinc-950: #0a0a0a;
 
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
+    /* Warna dari logo Aksara */
+    --color-tinta: #03155c;
+    --color-biru: #1f4bf2;
+    --color-ungu: #6a35f5;
+    --color-langit: #0b6fe0;
+    --color-lembar: #e6ebff;
+
+    /* Garis tabel dan kotak ikut palet, bukan abu-abu. */
+    --color-neutral-100: #e1e8ff;
+    --color-neutral-200: #c3cfff;
+    --color-neutral-300: #a3b3f2;
+    --color-neutral-600: #5667a8;
+    --color-neutral-700: #3d4b85;
+    --color-neutral-800: #303c6e;
+
+    --color-accent: var(--color-biru);
+    --color-accent-content: var(--color-biru);
     --color-accent-foreground: var(--color-white);
 }
 
 @layer theme {
     .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
+        --color-accent: #3d5ffa;
+        --color-accent-content: #9db0ff;
+        --color-accent-foreground: var(--color-white);
+
+        /* Teks abu-abu di latar gelap: 3,2 banding 1 naik jadi 6 banding 1 (batas WCAG AA 4,5). */
+        --color-neutral-500: var(--color-neutral-400);
     }
 }
 
