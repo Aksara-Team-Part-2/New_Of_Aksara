@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Gate;
  */
 class SchoolClassController extends Controller
 {
+    /** Banyaknya materi, tugas, kuis, dan siswa yang tampil di halaman kelas. */
+    private const PREVIEW = 5;
+
     public function index(Request $request): View
     {
         return view('teacher.classes.index', [
@@ -20,11 +23,22 @@ class SchoolClassController extends Controller
         ]);
     }
 
+    /** Materi, tugas, kuis, jadwal, dan siswa dalam satu halaman. */
     public function show(SchoolClass $schoolClass): View
     {
         Gate::authorize('teach', $schoolClass);
 
-        return view('teacher.classes.show', ['schoolClass' => $schoolClass->load('schedules')]);
+        return view('teacher.classes.show', [
+            'schoolClass' => $schoolClass->load('schedules')->loadCount(['students', 'materials', 'assignments', 'quizzes']),
+            'assignments' => $schoolClass->assignments()
+                ->withCount(['submissions', 'submissions as ungraded_count' => fn ($query) => $query->whereNull('grade')])
+                ->latest('deadline')
+                ->take(self::PREVIEW)
+                ->get(),
+            'materials' => $schoolClass->materials()->latest()->take(self::PREVIEW)->get(),
+            'quizzes' => $schoolClass->quizzes()->withCount('questions')->latest()->take(self::PREVIEW)->get(),
+            'students' => $schoolClass->students()->orderBy('users.name')->take(self::PREVIEW)->get(),
+        ]);
     }
 
     public function students(SchoolClass $schoolClass): View

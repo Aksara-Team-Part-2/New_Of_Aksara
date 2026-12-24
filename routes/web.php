@@ -28,7 +28,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Akun, kelas, dan jadwal (Nadhwa)
     Route::resource('users', Admin\UserController::class)->except('show');
     Route::resource('classes', Admin\SchoolClassController::class)->parameters(['classes' => 'schoolClass']);
-    Route::post('classes/{schoolClass}/students', [Admin\SchoolClassController::class, 'addStudent'])->name('classes.students.store');
+    Route::post('classes/{schoolClass}/students', [Admin\SchoolClassController::class, 'addStudents'])->name('classes.students.store');
     Route::delete('classes/{schoolClass}/students/{student}', [Admin\SchoolClassController::class, 'removeStudent'])->name('classes.students.destroy');
     Route::resource('schedules', Admin\ClassScheduleController::class)->except('show')->parameters(['schedules' => 'classSchedule']);
 

@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\UpdateUserRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -15,11 +16,19 @@ use Illuminate\Support\Facades\Storage;
  */
 class UserController extends Controller
 {
-    public function index(): View
+    /** Daftar akun, bisa dicari menurut nama, email, atau ID dan disaring menurut peran. */
+    public function index(Request $request): View
     {
+        $search = trim($request->string('cari')->toString());
+        $role = in_array($request->query('peran'), [User::ROLE_TEACHER, User::ROLE_STUDENT], true) ? $request->query('peran') : null;
+
         return view('admin.users.index', [
-            'users' => User::query()->whereIn('role', [User::ROLE_TEACHER, User::ROLE_STUDENT])
-                ->orderBy('role')->orderBy('name')->paginate(25),
+            'search' => $search,
+            'role' => $role,
+            'users' => User::query()
+                ->whereIn('role', $role === null ? [User::ROLE_TEACHER, User::ROLE_STUDENT] : [$role])
+                ->when($search !== '', fn ($query) => $query->whereAny(['name', 'email', 'id'], 'like', "%{$search}%"))
+                ->orderBy('role')->orderBy('name')->paginate(25)->withQueryString(),
         ]);
     }
 

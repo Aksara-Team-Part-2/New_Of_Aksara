@@ -78,11 +78,14 @@ class SchoolClassController extends Controller
         return redirect()->route('admin.classes.index')->with('success', 'Kelas berhasil dihapus.');
     }
 
-    public function addStudent(StoreClassStudentRequest $request, SchoolClass $schoolClass): RedirectResponse
+    /** Satu atau beberapa siswa sekaligus. */
+    public function addStudents(StoreClassStudentRequest $request, SchoolClass $schoolClass): RedirectResponse
     {
-        $schoolClass->students()->attach($request->integer('student_id'));
+        /** @var array<int, int|string> $studentIds */
+        $studentIds = $request->validated('student_ids');
+        $schoolClass->students()->attach($studentIds);
 
-        return back()->with('success', 'Siswa berhasil ditambahkan.');
+        return back()->with('success', count($studentIds).' siswa berhasil ditambahkan.');
     }
 
     public function removeStudent(SchoolClass $schoolClass, User $student): RedirectResponse

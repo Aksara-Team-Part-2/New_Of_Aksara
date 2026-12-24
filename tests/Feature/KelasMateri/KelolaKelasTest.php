@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\KelasMateri;
 
+use App\Models\Assignment;
 use App\Models\ClassSchedule;
+use App\Models\Material;
 use App\Models\PointLog;
+use App\Models\Quiz;
+use App\Models\QuizQuestion;
 use App\Models\SchoolClass;
+use App\Models\Submission;
 use App\Models\User;
 use App\Services\GamificationService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,11 +38,11 @@ class KelolaKelasTest extends TestCase
         $this->put(route('admin.classes.update', $class), ['name' => 'X IPA 3', 'teacher_id' => $teacher->id]);
         $this->assertSame('X IPA 3', $class->refresh()->name);
 
-        $this->post(route('admin.classes.students.store', $class), ['student_id' => $student->id]);
+        $this->post(route('admin.classes.students.store', $class), ['student_ids' => [$student->id]]);
         $this->assertTrue($class->hasStudent($student));
         $this->get(route('admin.classes.show', $class))->assertOk()->assertSee($student->email);
-        $this->post(route('admin.classes.students.store', $class), ['student_id' => $student->id])
-            ->assertSessionHasErrors('student_id');
+        $this->post(route('admin.classes.students.store', $class), ['student_ids' => [$student->id]])
+            ->assertSessionHasErrors('student_ids.0');
 
         $this->delete(route('admin.classes.students.destroy', [$class, $student]));
         $this->assertFalse($class->hasStudent($student));
@@ -128,5 +133,60 @@ class KelolaKelasTest extends TestCase
 
         $this->get(route('student.classes.index'))->assertOk()->assertSee($schedule->schoolClass->name);
         $this->get(route('student.classes.show', $schedule->class_id))->assertOk()->assertSee('Buka pertemuan');
+    }
+
+    /** FR-09: beberapa siswa ditambahkan sekaligus; bila satu tidak valid, tidak ada yang masuk */
+    public function test_admin_menambah_beberapa_siswa_sekaligus(): void
+    {
+        $class = SchoolClass::factory()->create();
+        $students = User::factory()->student()->count(3)->create();
+        $this->actingAs(User::factory()->admin()->create());
+
+        $this->post(route('admin.classes.students.store', $class), ['student_ids' => [$students[0]->id, $class->teacher_id]])
+            ->assertSessionHasErrors('student_ids.1');
+        $this->post(route('admin.classes.students.store', $class), [])->assertSessionHasErrors('student_ids');
+        $this->assertSame(0, $class->students()->count());
+
+        $this->post(route('admin.classes.students.store', $class), ['student_ids' => $students->modelKeys()])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('success', '3 siswa berhasil ditambahkan.');
+        $this->assertSame(3, $class->students()->count());
+    }
+
+    /** Halaman kelas siswa memuat tugas, materi, dan kuis kelas itu saja */
+    public function test_halaman_kelas_siswa_menampilkan_isi_kelas(): void
+    {
+        $this->freezeTime();
+        $class = SchoolClass::factory()->create();
+        $student = User::factory()->student()->create();
+        $class->students()->attach($student);
+        Assignment::factory()->for($class)->create(['title' => 'Laporan gaya', 'deadline' => now()->addWeek()]);
+        $graded = Assignment::factory()->for($class)->create(['title' => 'Soal vektor']);
+        Submission::factory()->for($graded)->create(['student_id' => $student->id, 'grade' => 88]);
+        Material::factory()->for($class)->create(['title' => 'Hukum Newton']);
+        QuizQuestion::factory()->for(Quiz::factory()->for($class)->create(['title' => 'Kuis gerak']))->create();
+        Quiz::factory()->for($class)->create(['title' => 'Kuis tanpa soal']);
+        Material::factory()->create(['title' => 'Materi kelas lain']);
+
+        $this->actingAs($student)->get(route('student.classes.show', $class))
+            ->assertOk()
+            ->assertSee(['Laporan gaya', 'Kumpulkan, +20 XP', 'Nilai 88', 'Hukum Newton', 'Kuis gerak', 'Mulai'])
+            ->assertDontSee('Kuis tanpa soal')
+            ->assertDontSee('Materi kelas lain');
+    }
+
+    /** Halaman kelas guru menampilkan kiriman yang belum dinilai dan tautan ke daftar lengkap */
+    public function test_halaman_kelas_guru_menampilkan_isi_kelas(): void
+    {
+        $class = SchoolClass::factory()->create();
+        $student = User::factory()->student()->create();
+        $class->students()->attach($student);
+        $assignment = Assignment::factory()->for($class)->create(['title' => 'Laporan gaya']);
+        Submission::factory()->for($assignment)->create(['student_id' => $student->id]);
+        Material::factory()->for($class)->count(6)->create();
+
+        $this->actingAs($class->teacher)->get(route('teacher.classes.show', $class))
+            ->assertOk()
+            ->assertSee(['Laporan gaya', '1 dari 1 siswa mengumpulkan', 'Nilai (1)', 'Lihat semua (6)', $student->name]);
     }
 }
