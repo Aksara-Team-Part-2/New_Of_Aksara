@@ -38,9 +38,9 @@ class ImporAkunTest extends TestCase
     /** @return array<int, string> */
     private function kesalahan(TestResponse $response): array
     {
-        $response->assertSessionHasErrors('file');
+        $response->assertSessionHasErrorsIn('admin.users.import', 'file');
 
-        return session('errors')->get('file');
+        return session('errors')->getBag('admin.users.import')->get('file');
     }
 
     public function test_akun_baru_dibuat_dengan_id_dari_sistem(): void

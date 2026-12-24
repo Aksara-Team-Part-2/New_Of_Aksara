@@ -1,13 +1,15 @@
-@props(['title', 'template', 'action', 'columns', 'id' => 'impor'])
+@props(['title', 'route', 'columns', 'id' => 'impor'])
 
-{{-- Unduh template lalu unggah CSV. Kesalahan ditampilkan per baris berkas. --}}
+@php($messages = $errors->getBag($route)->get('file'))
+
+{{-- Unduh template lalu unggah CSV. Templatenya ada di route bernama $route.template. --}}
 <section id="{{ $id }}" {{ $attributes }}>
     <div class="flex flex-wrap items-center justify-between gap-3">
         <h2 class="bagian-judul">{{ $title }}</h2>
-        <a href="{{ $template }}" class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
+        <a href="{{ route($route.'.template') }}" class="inline-flex items-center gap-2 font-semibold underline underline-offset-4"><x-icon name="download" /> Unduh template</a>
     </div>
 
-    <form method="POST" action="{{ $action }}" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-end gap-3">
+    <form method="POST" action="{{ route($route) }}" enctype="multipart/form-data" class="mt-4 flex flex-wrap items-end gap-3">
         @csrf
         <div class="min-w-0 flex-1 basis-64">
             {{-- Tanpa prop label, supaya Flux tidak menampilkan kesalahan pertama dua kali. --}}
@@ -19,16 +21,16 @@
         <flux:button type="submit" variant="primary">Unggah</flux:button>
     </form>
 
-    @if ($errors->has('file'))
+    @if ($messages !== [])
         <div class="mt-4 text-sm text-red-600" role="alert">
             <p class="font-semibold">Belum ada yang disimpan. Perbaiki ini di berkasnya, lalu unggah lagi:</p>
             <ul class="mt-1 list-disc ps-5">
-                @foreach (array_slice($errors->get('file'), 0, 10) as $message)
+                @foreach (array_slice($messages, 0, 10) as $message)
                     <li>{{ $message }}</li>
                 @endforeach
             </ul>
-            @if (count($errors->get('file')) > 10)
-                <p class="mt-1">Dan {{ count($errors->get('file')) - 10 }} masalah lain.</p>
+            @if (count($messages) > 10)
+                <p class="mt-1">Dan {{ count($messages) - 10 }} masalah lain.</p>
             @endif
         </div>
     @endif

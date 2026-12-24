@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\ImportAccountRequest;
+use App\Http\Requests\ImportCsvRequest;
 use App\Models\SchoolClass;
 use App\Services\AccountImporter;
 use App\Services\CsvFile;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
-use Illuminate\Http\UploadedFile;
 
 /**
  * Template dan unggah akun lewat CSV (FR-06).
@@ -27,13 +26,13 @@ class AccountImportController extends Controller
         ]);
     }
 
-    public function store(ImportAccountRequest $request, CsvFile $csv, AccountImporter $importer): RedirectResponse
+    public function store(ImportCsvRequest $request, CsvFile $csv, AccountImporter $importer): RedirectResponse
     {
         set_time_limit(180);   // kata sandi tiap akun di-hash satu per satu
 
-        /** @var UploadedFile $file */
-        $file = $request->file('file');
-        $result = $importer->import($csv->read($file, AccountImporter::REQUIRED, AccountImporter::MAX_ROWS));
+        $result = $request->import(
+            fn ($file) => $importer->import($csv->read($file, AccountImporter::REQUIRED, AccountImporter::MAX_ROWS)),
+        );
 
         return back()->with('success', "{$result['created']} akun dibuat, {$result['updated']} akun diperbarui.");
     }
