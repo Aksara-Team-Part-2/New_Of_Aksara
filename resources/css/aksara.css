@@ -492,3 +492,23 @@ button[aria-disabled='true'] { opacity: .6; cursor: not-allowed; }
     .transfer-bilah > span { transition: none; }
     .transfer[data-menunggu] .transfer-bilah > span { width: 100% !important; opacity: .45; animation: none; }
 }
+
+/* ---------- Skeleton loader ---------- */
+
+[data-flux-main] { position: relative; }
+[data-memuat] > :not(.kerangka) { visibility: hidden; }
+
+.kerangka { position: absolute; left: 0; right: 0; padding: inherit; overflow: hidden; }
+.kerangka-isi { display: grid; gap: 1rem; width: 100%; max-width: 72rem; margin-inline: auto; animation: kerangka 1.6s ease-in-out infinite; }
+.kerangka i { display: block; max-width: 100%; border-radius: .5rem; background: color-mix(in srgb, var(--angka) 16%, transparent); }
+.kerangka .petak { display: grid; gap: 1rem; align-content: start; }
+.kerangka-judul, .kerangka-isian, .kerangka-baris > div { display: grid; gap: .5rem; }
+.kerangka-form { display: grid; gap: 1.25rem; max-width: 36rem; }
+.kerangka-baris { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--petak-garis); }
+.kerangka-baris > div { flex: 1; }
+
+@media (min-width: 64rem) { .kerangka .petak { grid-column: span var(--kolom); } }
+
+@keyframes kerangka { 50% { opacity: .55; } }
+
+@media (prefers-reduced-motion: reduce) { .kerangka-isi { animation: none; } }
