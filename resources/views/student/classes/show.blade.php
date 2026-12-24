@@ -1,5 +1,5 @@
 <x-layouts::app :title="$schoolClass->name">
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-8">
+    <div class="mx-auto flex w-full max-w-6xl flex-col gap-5">
         <div class="flex flex-wrap items-center justify-between gap-4">
             <div>
                 <flux:heading size="xl" level="1">{{ $schoolClass->name }}</flux:heading>
@@ -12,8 +12,8 @@
 
         <x-flash />
 
-        <div class="grid gap-10 lg:grid-cols-[1.3fr_1fr]">
-            <div class="flex flex-col gap-10">
+        <div class="grid items-start gap-4 lg:grid-cols-[1.3fr_1fr]">
+            <div class="flex flex-col gap-4">
                 <x-bagian-kelas title="Tugas" :total="$schoolClass->assignments_count" :href="route('student.classes.assignments.index', $schoolClass)">
                     @forelse ($assignments as $assignment)
                         @php($submission = $assignment->submissions->first())
@@ -52,8 +52,8 @@
                 </x-bagian-kelas>
             </div>
 
-            <div class="flex flex-col gap-10">
-                <x-bagian-kelas title="Kuis" :total="$schoolClass->quizzes_count" :href="route('student.classes.quizzes.index', $schoolClass)">
+            <div class="flex flex-col gap-4">
+                <x-bagian-kelas class="petak-lembar" title="Kuis" :total="$schoolClass->quizzes_count" :href="route('student.classes.quizzes.index', $schoolClass)">
                     @forelse ($quizzes as $quiz)
                         <li>
                             <div class="min-w-0">

@@ -32,6 +32,14 @@
     --color-langit: #0b6fe0;
     --color-lembar: #e6ebff;
 
+    /* Garis tabel dan kotak ikut palet, bukan abu-abu. */
+    --color-neutral-100: #e1e8ff;
+    --color-neutral-200: #c3cfff;
+    --color-neutral-300: #a3b3f2;
+    --color-neutral-600: #5667a8;
+    --color-neutral-700: #3d4b85;
+    --color-neutral-800: #303c6e;
+
     --color-accent: var(--color-biru);
     --color-accent-content: var(--color-biru);
     --color-accent-foreground: var(--color-white);

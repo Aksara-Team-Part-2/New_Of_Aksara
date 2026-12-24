@@ -21,7 +21,7 @@ class DashboardController extends Controller
             'classCount' => SchoolClass::query()->count(),
             'studentsWithoutClass' => User::query()->where('role', User::ROLE_STUDENT)->whereDoesntHave('enrollments')->count(),
             'classes' => SchoolClass::query()->with('teacher')->withCount('students')->latest()->take(6)->get(),
-            'badges' => Badge::query()->withCount('users')->orderByDesc('users_count')->orderBy('name')->take(5)->get(),
+            'badges' => Badge::query()->withCount('users')->orderByDesc('users_count')->orderBy('name')->take(4)->get(),
         ]);
     }
 }

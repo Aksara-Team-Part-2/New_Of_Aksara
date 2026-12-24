@@ -1,7 +1,7 @@
 @props(['title', 'total', 'href', 'shown' => 5])
 
 {{-- Satu bagian di halaman kelas: judul, tombol di slot "action", lalu daftar terbaru. --}}
-<section>
+<section {{ $attributes->class('petak') }}>
     <div class="flex min-h-9 flex-wrap items-center justify-between gap-3">
         <h2 class="bagian-judul">{{ $title }}</h2>
         {{ $action ?? '' }}

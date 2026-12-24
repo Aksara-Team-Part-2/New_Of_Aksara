@@ -1,10 +1,10 @@
 <x-layouts::app title="Dashboard">
-    <div class="mx-auto flex w-full max-w-6xl flex-col gap-10">
-        <x-flash />
+    <div class="bento mx-auto w-full max-w-6xl">
+        <x-flash class="lg:col-span-12" />
 
-        <section class="papan p-6 sm:p-8">
+        <section class="papan p-6 sm:p-8 lg:col-span-5">
             <h1 class="text-xl font-bold">Halo, {{ $teacher->name }}</h1>
-            <p class="mt-5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <p class="mt-5 grid gap-2">
                 <span class="papan-angka" data-count="{{ $ungradedCount }}">{{ $ungradedCount }}</span>
                 <span class="text-2xl font-bold">kiriman menunggu nilai</span>
             </p>
@@ -13,59 +13,7 @@
             @endif
         </section>
 
-        @if ($attention->isNotEmpty())
-            <section>
-                <h2 class="bagian-judul flex items-center gap-2"><x-icon name="bell" class="text-biru dark:text-accent-content" /> Siswa yang perlu perhatian</h2>
-                <ul class="daftar mt-3">
-                    @foreach ($attention as $row)
-                        <li>
-                            <a href="{{ route('teacher.classes.needs-attention', $row['class']) }}" class="font-semibold underline-offset-4 hover:underline">{{ $row['class']->name }}</a>
-                            <p>{{ $row['students']->take(5)->pluck('name')->join(', ') }}{{ $row['students']->count() > 5 ? ', dan '.($row['students']->count() - 5).' lainnya' : '' }}</p>
-                        </li>
-                    @endforeach
-                </ul>
-            </section>
-        @endif
-
-        <div class="grid gap-10 lg:grid-cols-2">
-            <section>
-                <h2 class="bagian-judul">Menunggu nilai paling lama</h2>
-                <ul class="daftar mt-3">
-                    @forelse ($ungraded as $submission)
-                        <li>
-                            <div class="min-w-0">
-                                <a href="{{ route('teacher.assignments.submissions.index', $submission->assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $submission->student->name }}</a>
-                                <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $submission->assignment->title }}, {{ $submission->assignment->schoolClass->name }}</p>
-                            </div>
-                            <p class="text-sm">{{ $submission->submitted_at->format('d/m/Y H.i') }}{{ $submission->isLate() ? ', terlambat' : '' }}</p>
-                        </li>
-                    @empty
-                        <li class="text-zinc-600 dark:text-zinc-300">Tidak ada kiriman yang menunggu.</li>
-                    @endforelse
-                </ul>
-            </section>
-
-            <section>
-                <h2 class="bagian-judul">Tugas yang sedang berjalan</h2>
-                <ul class="daftar mt-3">
-                    @forelse ($assignments as $assignment)
-                        <li data-tugas>
-                            <div class="min-w-0">
-                                <a href="{{ route('teacher.assignments.submissions.index', $assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $assignment->title }}</a>
-                                <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $assignment->schoolClass->name }}. {{ $assignment->submissions_count }} dari {{ $assignment->schoolClass->students_count }} siswa sudah mengumpulkan.</p>
-                            </div>
-                            <p class="sisa"><x-icon name="alarm-clock" />
-                                <time datetime="{{ $assignment->deadline->toIso8601String() }}" data-deadline="{{ $assignment->deadline->getTimestamp() }}">{{ $assignment->deadline->format('d/m/Y H.i') }}</time>
-                            </p>
-                        </li>
-                    @empty
-                        <li class="text-zinc-600 dark:text-zinc-300">Tidak ada tugas dengan deadline mendatang.</li>
-                    @endforelse
-                </ul>
-            </section>
-        </div>
-
-        <x-impor-csv id="impor-nilai" title="Nilai tugas lewat CSV" route="teacher.grades.import" :columns="[
+        <x-impor-csv class="petak petak-lembar lg:col-span-7" id="impor-nilai" title="Nilai tugas lewat CSV" route="teacher.grades.import" :columns="[
             'assignment_id' => 'Sudah terisi. Jangan diubah, ini penanda tugasnya.',
             'student_id' => 'Sudah terisi. Jangan diubah, ini penanda siswanya.',
             'grade' => 'Angka bulat 0 sampai 100. Kosongkan kalau belum mau dinilai.',
@@ -87,7 +35,57 @@
             <p class="mt-3 max-w-[75ch] text-zinc-600 dark:text-zinc-300">Template hanya memuat siswa yang sudah mengumpulkan. Kolom assignment dan name cuma untuk memudahkan membaca. Nilai yang sudah ada akan diganti dengan isi berkas.</p>
         </x-impor-csv>
 
-        <section>
+        @if ($attention->isNotEmpty())
+            <section class="petak petak-ungu lg:col-span-12">
+                <h2 class="bagian-judul flex items-center gap-2"><x-icon name="bell" class="text-biru dark:text-accent-content" /> Siswa yang perlu perhatian</h2>
+                <ul class="daftar mt-3">
+                    @foreach ($attention as $row)
+                        <li>
+                            <a href="{{ route('teacher.classes.needs-attention', $row['class']) }}" class="font-semibold underline-offset-4 hover:underline">{{ $row['class']->name }}</a>
+                            <p>{{ $row['students']->take(5)->pluck('name')->join(', ') }}{{ $row['students']->count() > 5 ? ', dan '.($row['students']->count() - 5).' lainnya' : '' }}</p>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
+        @endif
+
+        <section class="petak lg:col-span-7">
+            <h2 class="bagian-judul">Menunggu nilai paling lama</h2>
+            <ul class="daftar mt-3">
+                @forelse ($ungraded as $submission)
+                    <li>
+                        <div class="min-w-0">
+                            <a href="{{ route('teacher.assignments.submissions.index', $submission->assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $submission->student->name }}</a>
+                            <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $submission->assignment->title }}, {{ $submission->assignment->schoolClass->name }}</p>
+                        </div>
+                        <p class="text-sm">{{ $submission->submitted_at->format('d/m/Y H.i') }}{{ $submission->isLate() ? ', terlambat' : '' }}</p>
+                    </li>
+                @empty
+                    <li class="text-zinc-600 dark:text-zinc-300">Tidak ada kiriman yang menunggu.</li>
+                @endforelse
+            </ul>
+        </section>
+
+        <section class="petak lg:col-span-5">
+            <h2 class="bagian-judul">Tugas yang sedang berjalan</h2>
+            <ul class="daftar mt-3">
+                @forelse ($assignments as $assignment)
+                    <li data-tugas>
+                        <div class="min-w-0">
+                            <a href="{{ route('teacher.assignments.submissions.index', $assignment) }}" class="font-semibold underline-offset-4 hover:underline">{{ $assignment->title }}</a>
+                            <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $assignment->schoolClass->name }}. {{ $assignment->submissions_count }} dari {{ $assignment->schoolClass->students_count }} siswa sudah mengumpulkan.</p>
+                        </div>
+                        <p class="sisa"><x-icon name="alarm-clock" />
+                            <time datetime="{{ $assignment->deadline->toIso8601String() }}" data-deadline="{{ $assignment->deadline->getTimestamp() }}">{{ $assignment->deadline->format('d/m/Y H.i') }}</time>
+                        </p>
+                    </li>
+                @empty
+                    <li class="text-zinc-600 dark:text-zinc-300">Tidak ada tugas dengan deadline mendatang.</li>
+                @endforelse
+            </ul>
+        </section>
+
+        <section class="petak lg:col-span-12">
             <h2 class="bagian-judul">Kelas yang diampu</h2>
             <ul class="daftar mt-3">
                 @forelse ($classes as $class)
