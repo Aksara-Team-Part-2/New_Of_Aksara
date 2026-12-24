@@ -53,7 +53,7 @@
             </div>
 
             <div class="flex flex-col gap-4">
-                <x-bagian-kelas class="petak-lembar" title="Kuis" :total="$schoolClass->quizzes_count" :href="route('student.classes.quizzes.index', $schoolClass)">
+                <x-bagian-kelas title="Kuis" :total="$schoolClass->quizzes_count" :href="route('student.classes.quizzes.index', $schoolClass)">
                     @forelse ($quizzes as $quiz)
                         <li>
                             <div class="min-w-0">

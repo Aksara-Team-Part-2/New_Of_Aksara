@@ -55,7 +55,7 @@
             </div>
 
             <div class="flex flex-col gap-4">
-                <x-bagian-kelas class="petak-lembar" title="Kuis" :total="$schoolClass->quizzes_count" :href="route('teacher.classes.quizzes.index', $schoolClass)">
+                <x-bagian-kelas title="Kuis" :total="$schoolClass->quizzes_count" :href="route('teacher.classes.quizzes.index', $schoolClass)">
                     <x-slot:action><flux:button size="sm" variant="primary" :href="route('teacher.classes.quizzes.create', $schoolClass)">Buat kuis</flux:button></x-slot:action>
                     @forelse ($quizzes as $quiz)
                         <li>

@@ -2,25 +2,25 @@
     <div class="bento mx-auto w-full max-w-6xl">
         <x-flash class="lg:col-span-12" />
 
-        <section class="papan p-6 sm:p-8 lg:col-span-7">
-                <h1 class="text-xl font-bold">Halo, {{ $student->name }}</h1>
-                <p class="mt-5 flex items-baseline gap-3">
-                    <span class="papan-angka" data-count="{{ $totalPoints }}">{{ number_format($totalPoints, 0, ',', '.') }}</span>
-                    <span class="text-2xl font-bold">XP</span>
-                </p>
+        <section class="petak lg:col-span-7">
+            <h1 class="text-xl font-bold">Halo, {{ $student->name }}</h1>
+            <p class="mt-5 flex items-baseline gap-3">
+                <span class="angka" data-count="{{ $totalPoints }}">{{ number_format($totalPoints, 0, ',', '.') }}</span>
+                <span class="text-2xl font-bold">XP</span>
+            </p>
 
-                @if ($nextBadge)
-                    <div class="mt-6 max-w-md">
-                        <div class="kemajuan" role="progressbar" aria-label="XP menuju badge {{ $nextBadge->name }}"
-                            aria-valuemin="0" aria-valuemax="{{ $nextBadge->requirement_value }}" aria-valuenow="{{ $totalPoints }}">
-                            <span style="width: {{ round($totalPoints / $nextBadge->requirement_value * 100) }}%"></span>
-                        </div>
-                        <p class="mt-3 text-white/85">{{ $nextBadge->requirement_value - $totalPoints }} XP lagi untuk badge {{ $nextBadge->name }}.</p>
+            @if ($nextBadge)
+                <div class="mt-6 max-w-md">
+                    <div class="kemajuan" role="progressbar" aria-label="XP menuju badge {{ $nextBadge->name }}"
+                        aria-valuemin="0" aria-valuemax="{{ $nextBadge->requirement_value }}" aria-valuenow="{{ $totalPoints }}">
+                        <span style="width: {{ round($totalPoints / $nextBadge->requirement_value * 100) }}%"></span>
                     </div>
-                @endif
+                    <p class="mt-3 text-zinc-600 dark:text-zinc-300">{{ $nextBadge->requirement_value - $totalPoints }} XP lagi untuk badge {{ $nextBadge->name }}.</p>
+                </div>
+            @endif
         </section>
 
-        <section class="petak petak-ungu flex flex-col lg:col-span-5">
+        <section class="petak flex flex-col lg:col-span-5">
             <h2 class="bagian-judul">Badge terbaru</h2>
             @if ($latestBadges->isNotEmpty())
                 <ul class="mt-4 flex flex-wrap gap-4">
@@ -56,7 +56,7 @@
             @endif
         </section>
 
-        <section class="petak petak-lembar lg:col-span-5">
+        <section class="petak lg:col-span-5">
             <h2 class="bagian-judul">Kuis yang bisa dikerjakan</h2>
             <ul class="daftar mt-3">
                 @forelse ($quizzes as $quiz)

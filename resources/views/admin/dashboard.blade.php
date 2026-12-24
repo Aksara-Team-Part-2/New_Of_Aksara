@@ -2,23 +2,21 @@
     <div class="bento mx-auto w-full max-w-6xl">
         <x-flash class="lg:col-span-12" />
 
-        <section class="papan p-6 sm:p-8 lg:col-span-4 lg:row-span-2">
-            <h1 class="text-xl font-bold">Sekolah saat ini</h1>
-            <dl class="mt-5 flex flex-wrap items-end gap-x-12 gap-y-6 lg:flex-col lg:items-start lg:gap-y-3">
-                @foreach ([['Siswa', $studentCount], ['Guru', $teacherCount], ['Kelas', $classCount]] as [$label, $total])
-                    <div class="flex flex-col-reverse lg:flex-row-reverse lg:items-baseline lg:gap-3">
-                        <dt class="mt-1 text-lg font-semibold">{{ $label }}</dt>
-                        <dd class="papan-angka papan-angka-kecil" data-count="{{ $total }}">{{ number_format($total, 0, ',', '.') }}</dd>
-                    </div>
-                @endforeach
-            </dl>
-            <p class="mt-6 text-white/85">Urutan unggah dari nol: akun guru, lalu kelas, lalu akun siswa.</p>
-            @if ($studentsWithoutClass > 0)
-                <p class="mt-3 text-white/85">{{ $studentsWithoutClass }} siswa belum masuk kelas mana pun.</p>
-            @endif
-        </section>
+        <h1 class="text-2xl font-bold lg:col-span-12">Sekolah saat ini</h1>
 
-        <x-impor-csv class="petak petak-lembar lg:col-span-8" id="impor-akun" title="Unggah akun dari CSV" route="admin.users.import" :columns="[
+        @foreach ([['Siswa', $studentCount], ['Guru', $teacherCount], ['Kelas', $classCount]] as [$label, $total])
+            <section class="petak lg:col-span-4">
+                <h2 class="bagian-judul">{{ $label }}</h2>
+                <p class="angka angka-kecil mt-3" data-count="{{ $total }}">{{ number_format($total, 0, ',', '.') }}</p>
+                @if ($label === 'Siswa' && $studentsWithoutClass > 0)
+                    <p class="mt-3 text-sm text-zinc-600 dark:text-zinc-300">{{ $studentsWithoutClass }} siswa belum masuk kelas mana pun.</p>
+                @endif
+            </section>
+        @endforeach
+
+        <p class="text-zinc-600 dark:text-zinc-300 lg:col-span-12">Urutan unggah dari nol: akun guru, lalu kelas, lalu akun siswa.</p>
+
+        <x-impor-csv class="petak lg:col-span-6" id="impor-akun" title="Unggah akun dari CSV" route="admin.users.import" :columns="[
             'name' => 'Nama lengkap, maksimal 70 karakter.',
             'email' => 'Dipakai untuk masuk dan mengenali akun. Tidak boleh sama antar-akun.',
             'role' => 'Isi guru atau siswa.',
@@ -28,7 +26,7 @@
             <p class="mt-3 max-w-[75ch] text-zinc-600 dark:text-zinc-300">Tidak ada kolom id karena id dibuat otomatis. Kalau emailnya sudah terdaftar, akun itu diperbarui, bukan dibuat dua kali. Maksimal {{ \App\Services\AccountImporter::MAX_ROWS }} akun sekali unggah.</p>
         </x-impor-csv>
 
-        <x-impor-csv class="petak lg:col-span-8" id="impor-kelas" title="Unggah kelas dari CSV" route="admin.classes.import" :columns="[
+        <x-impor-csv class="petak lg:col-span-6" id="impor-kelas" title="Unggah kelas dari CSV" route="admin.classes.import" :columns="[
             'name' => 'Nama kelas beserta mata pelajarannya, maksimal 50 karakter.',
             'teacher_email' => 'Email guru pengampu. Akun gurunya harus sudah ada.',
         ]">
@@ -52,7 +50,7 @@
             </ul>
         </section>
 
-        <section class="petak petak-ungu lg:col-span-5">
+        <section class="petak lg:col-span-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <h2 class="bagian-judul">Badge paling banyak diraih</h2>
                 <a href="{{ route('admin.badges.index') }}" class="text-sm font-semibold underline underline-offset-4">Kelola badge</a>

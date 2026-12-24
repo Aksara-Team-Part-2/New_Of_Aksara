@@ -393,9 +393,9 @@ html {
 
 /* ---------- Bento ---------- */
 
-/* Tiga warna petak membedakan isi: putih untuk daftar, lembar untuk tindakan, ungu untuk hal yang perlu dilirik. */
-:root { --alas: #f4f6ff; --petak: #fff; --petak-garis: var(--color-neutral-200); --lembar: #e6ebff; --lembar-garis: #aebdff; --ungu: #f0eaff; --ungu-garis: #cdbbff; }
-.dark { --alas: #131930; --petak: #1c2445; --petak-garis: var(--color-neutral-700); --lembar: #232f63; --lembar-garis: #4a5db0; --ungu: #2c2457; --ungu-garis: #5a48a0; }
+/* Semua petak satu warna. Yang membedakan isi adalah ukuran petak dan angka biru. */
+:root { --alas: #f4f6ff; --petak: #fff; --petak-garis: var(--color-neutral-200); --angka: var(--color-biru); }
+.dark { --alas: #131930; --petak: #1c2445; --petak-garis: var(--color-neutral-700); --angka: #a9b9ff; }
 
 /* Tombol dan isian abu-abu Flux ikut palet di mode gelap. */
 .dark [data-flux-main] { --color-zinc-600: #4a5a9c; --color-zinc-700: #35427c; --color-zinc-800: #232d57; }
@@ -410,8 +410,6 @@ html:not(.dark) :is([data-flux-main], [data-flux-header], [data-flux-sidebar]) {
 
 .bento { display: grid; gap: 1rem; }
 .petak { min-width: 0; border: 1px solid var(--petak-garis); border-radius: 1.25rem; background: var(--petak); padding: 1.25rem; }
-.petak-lembar { --petak-garis: var(--lembar-garis); background: var(--lembar); }
-.petak-ungu { --petak-garis: var(--ungu-garis); background: var(--ungu); }
 
 @media (min-width: 40rem) { .petak { padding: 1.5rem; } }
 @media (min-width: 64rem) { .bento { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
@@ -420,16 +418,13 @@ html:not(.dark) :is([data-flux-main], [data-flux-header], [data-flux-sidebar]) {
 
 .bagian-judul { font-size: 1.125rem; font-weight: 700; letter-spacing: -.01em; }
 
-.papan { border-radius: 1.25rem; background: var(--color-tinta); color: #fff; }
-.dark .papan { background: #1d3190; }
+.angka { color: var(--angka); font-size: clamp(3.5rem, 9vw, 5.5rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; }
 
-.papan-angka { font-size: clamp(3.5rem, 9vw, 5.5rem); font-weight: 800; line-height: 1; letter-spacing: -.045em; }
-
-.papan-angka-kecil { font-size: clamp(3rem, 5vw, 3.75rem); }
+.angka-kecil { font-size: clamp(3rem, 5vw, 3.75rem); }
 
 /* XP menuju badge: bilah terisi, lewat sedikit, lalu kembali (10 dan 6). */
-.kemajuan { height: .75rem; border-radius: 99px; background: rgb(255 255 255 / .2); }
-.kemajuan > span { display: block; min-width: .75rem; height: 100%; border-radius: inherit; background: #8fa6ff; transform-origin: 0 50%; animation: isi 1s .15s both; }
+.kemajuan { height: .75rem; border-radius: 99px; background: color-mix(in srgb, var(--angka) 18%, transparent); }
+.kemajuan > span { display: block; min-width: .75rem; height: 100%; border-radius: inherit; background: var(--angka); transform-origin: 0 50%; animation: isi 1s .15s both; }
 
 @keyframes isi {
     0% { transform: scaleX(0); animation-timing-function: cubic-bezier(.3, 0, .2, 1); }
