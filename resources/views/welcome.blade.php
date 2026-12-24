@@ -41,10 +41,7 @@
                         @auth
                             <a href="{{ route('dashboard') }}" class="tombol tombol-kecil">Buka dashboard</a>
                         @else
-                            <a href="{{ route('login') }}" class="navbar-masuk">Masuk</a>
-                            @if (Route::has('register'))
-                                <a href="{{ route('register') }}" class="tombol tombol-kecil">Daftar</a>
-                            @endif
+                            <a href="{{ route('login') }}" class="tombol tombol-kecil">Masuk</a>
                         @endauth
                     </div>
                 </div>

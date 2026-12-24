@@ -57,4 +57,12 @@ class AuthenticationTest extends TestCase
 
         $this->assertGuest();
     }
+
+    /** Akun hanya dibuat admin, jadi halaman dan endpoint pendaftaran tidak ada */
+    public function test_pendaftaran_mandiri_tidak_tersedia(): void
+    {
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', ['name' => 'X', 'email' => 'x@aksara.test', 'password' => 'rahasia123'])->assertNotFound();
+        $this->get(route('login'))->assertOk()->assertSee('Hubungi admin sekolah');
+    }
 }

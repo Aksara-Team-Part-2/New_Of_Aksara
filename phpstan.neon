@@ -11,3 +11,9 @@ parameters:
         - routes/
 
     level: 7
+
+    ignoreErrors:
+        # Dipakai komponen Livewire di resources/views/pages/settings, yang tidak dianalisis PHPStan.
+        -
+            identifier: trait.unused
+            path: app/Concerns/*

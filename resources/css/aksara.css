@@ -116,8 +116,6 @@ html {
 .navbar-tautan { position: relative; display: flex; font-weight: 600; }
 .navbar-tautan a { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: 1rem; border-radius: .75rem; }
 .navbar-tautan a[aria-current] { color: var(--color-biru); font-weight: 700; }
-.navbar-masuk { display: inline-flex; align-items: center; min-height: 2.75rem; padding-inline: .75rem; border-radius: .75rem; font-weight: 600; }
-.navbar-masuk:hover { text-decoration: underline; text-underline-offset: 4px; }
 .navbar-akun { display: flex; align-items: center; gap: .25rem; }
 
 /* Garis tinta di bawah tautan: meluncur ke tautan yang disentuh, melebar saat bergerak (1, 5). */

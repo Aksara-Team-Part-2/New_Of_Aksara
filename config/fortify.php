@@ -1,7 +1,5 @@
 <?php
 
-use Laravel\Fortify\Features;
-
 return [
 
     /*
@@ -142,8 +140,7 @@ return [
     |
     */
 
-    'features' => [
-        Features::registration(),
-    ],
+    // Pendaftaran mandiri dimatikan: semua akun dibuat admin lewat menu Akun.
+    'features' => [],
 
 ];
