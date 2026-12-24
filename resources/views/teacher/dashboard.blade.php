@@ -29,7 +29,7 @@
                             @endforeach
                         </flux:select>
                     </div>
-                    <flux:button type="submit">Unduh template</flux:button>
+                    <flux:button type="submit" variant="primary"><x-icon name="download" class="me-2" />Unduh template</flux:button>
                 </form>
             </x-slot:unduh>
             <p class="mt-3 max-w-[75ch] text-zinc-600 dark:text-zinc-300">Template hanya memuat siswa yang sudah mengumpulkan. Kolom assignment dan name cuma untuk memudahkan membaca. Nilai yang sudah ada akan diganti dengan isi berkas.</p>
@@ -95,8 +95,8 @@
                             <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->students_count }} siswa, {{ $class->quizzes_count }} kuis</p>
                         </div>
                         <div class="flex gap-2">
-                            <flux:button size="sm" variant="ghost" :href="route('teacher.classes.quizzes.index', $class)">Kuis</flux:button>
-                            <flux:button size="sm" variant="ghost" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
+                            <flux:button size="sm" :href="route('teacher.classes.quizzes.index', $class)">Kuis</flux:button>
+                            <flux:button size="sm" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
                         </div>
                     </li>
                 @empty

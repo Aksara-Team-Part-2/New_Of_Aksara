@@ -31,7 +31,9 @@
             @else
                 <p class="mt-3 max-w-[36ch]">Belum ada badge. Kumpulkan satu tugas atau selesaikan satu kuis untuk mulai mengisi XP.</p>
             @endif
-            <a href="{{ route('student.achievements.index') }}" class="mt-auto w-fit pt-5 font-semibold underline underline-offset-4">Lihat semua pencapaian</a>
+            <div class="mt-auto pt-5">
+                <flux:button size="sm" variant="primary" :href="route('student.achievements.index')">Lihat semua pencapaian</flux:button>
+            </div>
         </section>
 
         <section class="petak lg:col-span-7">
@@ -83,9 +85,9 @@
                             <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->teacher->name }}</p>
                         </div>
                         <div class="flex gap-2">
-                            <flux:button size="sm" variant="ghost" :href="route('student.classes.quizzes.index', $class)">Kuis</flux:button>
+                            <flux:button size="sm" :href="route('student.classes.quizzes.index', $class)">Kuis</flux:button>
                             @if ($class->leaderboard_enabled)
-                                <flux:button size="sm" variant="ghost" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
+                                <flux:button size="sm" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
                             @endif
                         </div>
                     </li>

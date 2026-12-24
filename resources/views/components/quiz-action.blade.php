@@ -8,7 +8,7 @@
         <flux:button type="submit" size="sm" variant="primary" aria-label="Mulai kuis {{ $quiz->title }}">Mulai</flux:button>
     </form>
 @elseif ($attempt->isFinished())
-    <a href="{{ route('student.attempts.show', $attempt) }}" class="text-sm underline">Selesai, skor {{ $attempt->score }}</a>
+    <flux:button size="sm" :href="route('student.attempts.show', $attempt)">Selesai, skor {{ $attempt->score }}</flux:button>
 @else
     <flux:button size="sm" :href="route('student.attempts.show', $attempt)" aria-label="Lanjutkan kuis {{ $quiz->title }}">Lanjutkan</flux:button>
 @endif

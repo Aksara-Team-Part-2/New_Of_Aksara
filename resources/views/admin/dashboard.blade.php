@@ -42,7 +42,7 @@
                             <a href="{{ route('admin.classes.show', $class) }}" class="font-semibold underline-offset-4 hover:underline">{{ $class->name }}</a>
                             <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $class->teacher->name }}, {{ $class->students_count }} siswa</p>
                         </div>
-                        <flux:button size="sm" variant="ghost" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
+                        <flux:button size="sm" :href="route('classes.leaderboard', $class)">Leaderboard</flux:button>
                     </li>
                 @empty
                     <li class="text-zinc-600 dark:text-zinc-300">Belum ada kelas.</li>
@@ -53,7 +53,7 @@
         <section class="petak lg:col-span-5">
             <div class="flex flex-wrap items-center justify-between gap-4">
                 <h2 class="bagian-judul">Badge paling banyak diraih</h2>
-                <a href="{{ route('admin.badges.index') }}" class="text-sm font-semibold underline underline-offset-4">Kelola badge</a>
+                <flux:button size="sm" variant="primary" :href="route('admin.badges.index')" aria-label="Kelola badge">Kelola</flux:button>
             </div>
             <ul class="daftar mt-3">
                 @forelse ($badges as $badge)
