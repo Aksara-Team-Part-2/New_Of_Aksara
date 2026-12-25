@@ -8,7 +8,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreAssignmentRequest extends FormRequest
 {
-    use IndonesianMessages;
+    use IndonesianMessages {
+        messages as indonesianMessages;
+    }
 
     /** Izin diperiksa lewat middleware peran dan Gate::authorize() di controller. */
     public function authorize(): bool
@@ -24,8 +26,17 @@ class StoreAssignmentRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string', 'max:2000'],
-            'deadline' => ['required', 'date'],
+            'deadline' => ['required', 'date', 'after:now'],
         ];
+    }
+
+    /**
+     * @return array<string, string|array<string, string>>
+     */
+    public function messages(): array
+    {
+        // Pesan "after" bawaan trait ditujukan untuk jam jadwal.
+        return [...$this->indonesianMessages(), 'deadline.after' => 'Deadline harus setelah waktu sekarang.'];
     }
 
     /**
