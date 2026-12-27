@@ -8,12 +8,12 @@
         @forelse ($schedules as $schedule)
             <li>
                 <p><span class="font-semibold">{{ $days[$schedule->day] }}</span>, {{ substr($schedule->start_time, 0, 5) }} sampai {{ substr($schedule->end_time, 0, 5) }}</p>
-                <div class="flex flex-wrap gap-3 text-sm">
+                <div class="flex flex-wrap gap-2">
                     @if ($schedule->meeting_link)
-                        <a href="{{ $schedule->meeting_link }}" target="_blank" rel="noopener noreferrer" class="underline">Buka pertemuan</a>
+                        <flux:button size="sm" :href="$schedule->meeting_link" target="_blank" rel="noopener noreferrer">Buka pertemuan</flux:button>
                     @endif
                     @if ($editable)
-                        <a href="{{ route('teacher.schedules.edit', $schedule) }}" class="underline">Ubah tautan</a>
+                        <flux:button size="sm" :href="route('teacher.schedules.edit', $schedule)">Ubah tautan</flux:button>
                     @endif
                 </div>
             </li>

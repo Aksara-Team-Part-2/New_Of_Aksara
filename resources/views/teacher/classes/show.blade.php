@@ -43,9 +43,9 @@
                                     <p class="line-clamp-2 text-sm text-zinc-600 dark:text-zinc-300">{{ $material->description }}</p>
                                 @endif
                             </div>
-                            <div class="flex items-center gap-3 text-sm">
-                                <a href="{{ route('teacher.materials.show', $material) }}" data-unduh class="underline" aria-label="Unduh materi {{ $material->title }}">Unduh</a>
-                                <a href="{{ route('teacher.materials.edit', $material) }}" class="underline" aria-label="Ubah materi {{ $material->title }}">Ubah</a>
+                            <div class="flex items-center gap-2">
+                                <flux:button size="sm" :href="route('teacher.materials.show', $material)" data-unduh aria-label="Unduh materi {{ $material->title }}">Unduh</flux:button>
+                                <flux:button size="sm" :href="route('teacher.materials.edit', $material)" aria-label="Ubah materi {{ $material->title }}">Ubah</flux:button>
                             </div>
                         </li>
                     @empty
@@ -63,7 +63,7 @@
                                 <a href="{{ route('teacher.quizzes.show', $quiz) }}" class="font-semibold underline-offset-4 hover:underline">{{ $quiz->title }}</a>
                                 <p class="text-sm text-zinc-600 dark:text-zinc-300">{{ $quiz->questions_count }} soal, {{ $quiz->duration_minutes }} menit</p>
                             </div>
-                            <a href="{{ route('teacher.quizzes.results', $quiz) }}" class="text-sm underline" aria-label="Hasil kuis {{ $quiz->title }}">Hasil</a>
+                            <flux:button size="sm" :href="route('teacher.quizzes.results', $quiz)" aria-label="Hasil kuis {{ $quiz->title }}">Hasil</flux:button>
                         </li>
                     @empty
                         <li class="text-zinc-600 dark:text-zinc-300">Belum ada kuis.</li>

@@ -8,6 +8,6 @@
     </div>
     <ul class="daftar mt-3">{{ $slot }}</ul>
     @if ($total > $shown)
-        <a href="{{ $href }}" class="mt-2 inline-block text-sm font-semibold underline underline-offset-4">Lihat semua ({{ $total }})</a>
+        <flux:button size="sm" :href="$href" class="mt-4" aria-label="Lihat semua ({{ $total }}) {{ strtolower($title) }}">Lihat semua ({{ $total }})</flux:button>
     @endif
 </section>
