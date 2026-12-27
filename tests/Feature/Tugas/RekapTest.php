@@ -34,7 +34,8 @@ class RekapTest extends TestCase
         $this->class = SchoolClass::factory()->create();
         $this->rajin = User::factory()->create(['name' => 'Ani']);
         $this->tertinggal = User::factory()->create(['name' => '=Budi']);
-        $this->class->students()->attach([$this->rajin->id, $this->tertinggal->id]);
+        // Siswa sudah di kelas sebelum tugasnya ditutup.
+        $this->class->students()->attach([$this->rajin->id, $this->tertinggal->id], ['created_at' => now()->subMonths(2)]);
 
         [$first] = Assignment::factory()->count(2)->for($this->class)->pastDeadline()->create()->all();
         foreach ($this->class->assignments as $assignment) {

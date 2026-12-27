@@ -17,8 +17,9 @@ class MonitoringService
 {
     /**
      * Siswa dengan minimal sekian tugas terlambat atau tidak dikumpulkan, dari tugas yang
-     * deadline-nya sudah lewat dalam rentang waktu di config (D-39). Tiap siswa diberi
-     * atribut late_count dan missing_count.
+     * deadline-nya sudah lewat dalam rentang waktu di config (D-39). Tugas yang deadline-nya
+     * lewat sebelum siswa masuk kelas tidak dihitung. Tiap siswa diberi atribut late_count
+     * dan missing_count.
      *
      * @return Collection<int, User>
      */
@@ -118,6 +119,9 @@ class MonitoringService
      */
     private function activity(User $student, Collection $assignments): array
     {
+        // Tugas yang sudah ditutup sebelum siswa masuk kelas bukan tanggungannya.
+        $joinedAt = $student->getRelationValue('pivot')?->getAttribute('created_at');
+        $assignments = $assignments->filter(fn (Assignment $a) => $joinedAt === null || ! $a->isPastDeadline($joinedAt));
         $submissions = $this->submissionsOf($student, $assignments);
         $late = $submissions->filter(fn (Submission $s) => $s->isLate())->count();
 

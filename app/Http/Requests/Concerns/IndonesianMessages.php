@@ -9,7 +9,7 @@ namespace App\Http\Requests\Concerns;
 trait IndonesianMessages
 {
     /**
-     * @return array<string, string>
+     * @return array<string, string|array<string, string>>
      */
     public function messages(): array
     {
@@ -20,24 +20,27 @@ trait IndonesianMessages
             'integer' => ':attribute harus berupa angka bulat.',
             'boolean' => ':attribute harus bernilai ya atau tidak.',
             'array' => ':attribute tidak valid.',
-            'between.numeric' => ':attribute harus antara :min dan :max.',
-            'max.string' => ':attribute maksimal :max karakter.',
-            'max.file' => ':attribute maksimal :max KB.',
+            // Aturan ukuran harus berbentuk array per jenis isian, bukan kunci "max.string".
+            'between' => ['numeric' => ':attribute harus antara :min dan :max.'],
+            'max' => [
+                'string' => ':attribute maksimal :max karakter.',
+                'file' => ':attribute maksimal :max KB.',
+            ],
             'in' => ':attribute yang dipilih tidak valid.',
             'exists' => ':attribute tidak ditemukan.',
             'image' => ':attribute harus berupa gambar.',
             'mimes' => ':attribute harus berformat :values.',
-            'email' => ':attribute harus berupa alamat email yang benar.',
+            'email.email' => ':attribute harus berupa alamat email yang benar.',
             'unique' => ':attribute sudah dipakai.',
             'date' => ':attribute harus berupa tanggal yang benar.',
             'date_format' => ':attribute harus berformat jam:menit.',
             'after' => ':attribute harus setelah jam mulai.',
-            'file' => ':attribute harus berupa berkas.',
+            'file.file' => ':attribute harus berupa berkas.',
             'uploaded' => ':attribute gagal diunggah. Periksa ukuran berkas.',
             'url' => ':attribute harus berupa tautan http atau https.',
             'confirmed' => 'Konfirmasi :attribute tidak cocok.',
             'prohibited' => ':attribute tidak boleh diubah.',
-            'min.string' => ':attribute minimal :min karakter.',
+            'min' => ['string' => ':attribute minimal :min karakter.'],
             'password.letters' => ':attribute harus mengandung huruf.',
             'password.numbers' => ':attribute harus mengandung angka.',
         ];

@@ -7,6 +7,7 @@ use App\Http\Requests\Teacher\StoreAssignmentRequest;
 use App\Http\Requests\Teacher\UpdateAssignmentRequest;
 use App\Models\Assignment;
 use App\Models\SchoolClass;
+use App\Models\Submission;
 use App\Services\GamificationService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -59,11 +60,20 @@ class AssignmentController extends Controller
         return view('teacher.assignments.edit', compact('assignment'));
     }
 
-    public function update(UpdateAssignmentRequest $request, Assignment $assignment): RedirectResponse
+    /** Bila deadline berubah, XP kiriman yang sudah ada dihitung ulang (FR-43). */
+    public function update(UpdateAssignmentRequest $request, Assignment $assignment, GamificationService $gamification): RedirectResponse
     {
         Gate::authorize('teach', $assignment->schoolClass);
 
-        $assignment->update($request->validated());
+        DB::transaction(function () use ($request, $assignment, $gamification) {
+            $assignment->update($request->validated());
+
+            if ($assignment->wasChanged('deadline')) {
+                $assignment->submissions()->has('pointLog')->get()->each(
+                    fn (Submission $submission) => $gamification->awardForSubmission($submission->setRelation('assignment', $assignment))
+                );
+            }
+        });
 
         return redirect()->route('teacher.assignments.show', $assignment)->with('success', 'Tugas berhasil diperbarui.');
     }
